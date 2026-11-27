@@ -16,7 +16,7 @@ release history.
 
 ## Current state
 
-Version `0.1.0-rc.1` is the published public release candidate. Gate B and
+Version `0.1.0` is the published stable release. Gate B and
 Gate C governance, architecture, the language-neutral five-command behavior
 contract, and all five production commands are complete. All 82 frozen cases
 execute the compiled binary without skips.
@@ -31,9 +31,10 @@ archives, extracted verification, an explicit Rust 1.97 MSRV lane, four-target
 candidate CI, and installation/upgrade guidance are green locally and on
 hosted CI. The D017 RC rehearsal is complete through public validation: signed
 tag, GitHub Pre-release, all three crates.io packages, and public binary, Rust,
-conformance, and Skill paths bind release commit `5c781964`. Current `main` is
-`60d98b6`, two documentation-only commits after that immutable release commit.
-Stable promotion remains a separate maintainer checkpoint.
+conformance, and Skill paths bind RC release commit `5c781964`. Stable
+`v0.1.0` shipped on 2026-11-27 from `f11c632` after approval and exact
+promotion, with all public paths verified. D020 batch collection is the
+post-stable backlog.
 Host-specific injection and enforcement stay downstream.
 
 Read first:
@@ -42,7 +43,7 @@ Read first:
 - `docs/planning/v0.1-execution.md` for the active plan.
 - `docs/planning/gate-d-design.md` for the active integration-readiness design.
 - `docs/planning/gate-e-design.md` for the active distribution design.
-- `docs/planning/v0.1.0-rc.1-release.md` for the active release checklist.
+- `docs/planning/v0.1.0-stable-promotion.md` for the stable release record.
 - `docs/ARCHITECTURE.md` for code boundaries.
 - `docs/INSTALLATION.md` for binary, source, Skill, and upgrade procedures.
 - `docs/decisions.md` for immutable decisions.

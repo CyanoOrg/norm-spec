@@ -25,6 +25,8 @@ portable CLI with explicit format and machine contracts.
 
 ### Stable
 
+- `v0.1.0` was released on 2026-11-27.
+  [Stable Release](https://github.com/CyanoOrg/norm-spec/releases/tag/v0.1.0)
 - Release-quality review is green.
 - The Rust library and CLI satisfy the documented A1 contract.
 - Installation and compatibility documentation is complete.

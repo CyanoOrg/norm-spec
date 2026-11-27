@@ -2,28 +2,24 @@
 
 ## Resume here
 
-- Stage: `v0.1.0-rc.1` is published and validated. Gate B, Gate C, Gate D, and
-  Gate E are complete; release Phases 1–7 are complete (public repo, signed tag,
-  GitHub Pre-release, serial crates.io publication, and full public validation).
-  Stable `v0.1.0` promotion remains a separate maintainer decision after RC soak.
-- The signed `v0.1.0-rc.1` tag, GitHub Pre-release assets, and all three crates
-  bind release commit `5c781964`. The 2026-11-26 audit used `main` at
-  `693c8aa`, with only documentation and planning updates after the tag.
-  Phase 7 verified the public GitHub repo, four native archives and checksum
-  assets, and `norm-spec-core` / `norm-spec` / `norm-spec-cli` paths. The D018
-  layered rulesets and the D019 family unification were verified on
-  2026-08-18, with `cyano-bot` back to Write.
-- Both downstream publication legs are complete. On 2026-11-26, the
-  public rc.1 native archive, registry install and Rust API, conformance,
-  and standalone Skill paths passed fresh re-verification on macOS
-  arm64. The DSH reminder-lifecycle findings are recorded as downstream
-  use evidence. The maintainer still needs to review the soak evidence
-  and decide stable promotion.
-  [Stable promotion checklist](v0.1.0-stable-promotion.md)
-- Batch (multi-target) collect is decided (D020, 2026-09-03) and held as
-  post-stable backlog: `collect/v2` semantics are fixed in
-  `docs/planning/batch-collect-proposal.md`; implementation starts after
-  stable promotion and rides the minor version line.
+- Stable `v0.1.0` is published and verified as of 2026-11-27. The signed
+  tag, four GitHub Release archives, and three crates.io packages bind
+  the exact reviewed commit `f11c6324b2e3935b1fc61162056ce09362a1746b`
+  from PR #7. The published archive and fresh crates.io install each
+  passed all 82 cases, and the standalone Skill and Rust facade passed
+  public adoption checks.
+  [Stable Release](https://github.com/CyanoOrg/norm-spec/releases/tag/v0.1.0) ·
+  [Evidence and completed checklist](v0.1.0-stable-promotion.md)
+- The public RC rehearsal is recorded at `5c781964`. Both downstream
+  publication legs and the RC public-path rechecks informed the stable
+  approval. The DSH reminder lifecycle was recorded as downstream use
+  evidence.
+  [RC release record](v0.1.0-rc.1-release.md)
+- D020 is the post-stable backlog for batch (multi-target) collection.
+  The existing `collect/v2` proposal and contract case matrix carry
+  the scope for the minor version line.
+  [Batch collection plan](batch-collect-proposal.md) ·
+  [Contract case matrix](collect-v2-contract-cases.md)
 - The maintainer confirmed standalone-first product positioning, one canonical
   framework-neutral Skill in this repository, explicit failure without engine
   fallback, downstream host adapters, and standalone adoption as Gate D scope.
@@ -334,8 +330,10 @@ Phase 7 public validation on 2026-08-12:
 - optional remaining: a live agent-driven Skill adoption session (functional
   equivalent passed).
 
-`v0.1.0-rc.1` is published and validated end-to-end. Stable `v0.1.0` promotion
-remains a separate maintainer decision after RC soak.
+This record closes end-to-end validation of `v0.1.0-rc.1`. The separate
+stable publication and verification are recorded in the promotion
+checklist.
+[Stable promotion checklist](v0.1.0-stable-promotion.md)
 
 The RC soak requires two independently published downstream consumers
 and a real-use window after the second ships. DSH `0.1.0` supplied the
