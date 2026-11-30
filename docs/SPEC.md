@@ -44,13 +44,16 @@ norm parse docs/.norm --pretty
 # Collect inherited .norm for a target directory
 norm collect --root . --target docs/modules/example --pretty
 
+# Collect several targets in one collect/v2 response (shared files referenced)
+norm collect --root . --target docs/modules/example --target src/api --pretty
+
 # Structural scan (raw material for writing .norm; no inference)
 norm scan --root . --text
 ```
 
 Machine responses use `norm-spec/parse/v1`, `norm-spec/collect/v1`,
-`norm-spec/validate/v1`, `norm-spec/init/v1`, `norm-spec/scan/v1`, or the common
-`norm-spec/error/v1` envelope. JSON object key order is not semantic; ordered
+`norm-spec/collect/v2`, `norm-spec/validate/v1`, `norm-spec/init/v1`,
+`norm-spec/scan/v1`, or the common `norm-spec/error/v1` envelope. JSON object key order is not semantic; ordered
 collections remain ordered. Output paths are root-relative, and exit codes are
 `0` for success, `1` for input, data, validation, or operation failure, and `2`
 for usage, configuration, or CLI root-containment failure. A completed
@@ -78,6 +81,58 @@ docs/.norm                ← least specific
 
 How collection and priority are resolved is the consumer's choice. norm-spec's
 `collect` command defines the canonical CLI traversal behavior.
+
+### Batch collection (`collect/v2`)
+
+`collect` accepts up to 8 `--target` values; `--batch` forces the batch form
+with a single target. Two or more targets select the `norm-spec/collect/v2`
+response, while a single target without `--batch` remains `collect/v1`. The
+request is validated as a whole before any file is read: a missing or
+non-directory root, a missing, escaping, or non-directory target, or more than
+8 targets each fails with one `norm-spec/error/v1` envelope and no partial
+response.
+
+```json
+{
+  "apiVersion": "norm-spec/collect/v2",
+  "root": ".",
+  "scopes": [
+    {
+      "target": "docs/module",
+      "norms": [
+        { "path": "docs/module/.norm", "digest": "sha256:…", "frontmatter": {}, "body": "…" },
+        { "path": ".norm", "digest": "sha256:…", "frontmatter": {}, "body": "…" }
+      ]
+    },
+    {
+      "target": "src",
+      "norms": [
+        { "path": "src/.norm", "digest": "sha256:…", "frontmatter": {}, "body": "…" },
+        { "path": ".norm", "digest": "sha256:…" }
+      ]
+    }
+  ]
+}
+```
+
+Rules, fixed by D020 and D021:
+
+- Every target is normalized first; a file target begins at its parent. A
+  repeated target, or a file together with its parent directory, collapses into
+  the earlier scope. Scopes appear in request order, and conventions within a
+  scope are most-specific-first.
+- A `.norm` seen by several scopes is rendered in full exactly once, in the
+  first scope in request order. Later scopes carry a reference entry — `path`
+  plus `digest`, with no `frontmatter` or `body` — at the same chain position.
+  `digest` is `sha256:` plus the lowercase hex SHA-256 of the raw file bytes.
+- A scope with no `.norm` has `"norms": []` and is a success. Identical
+  requests produce byte-identical responses.
+- One budget spans the batch: the raw bytes of every file rendered in full
+  must not exceed 262,144. Exceeding it fails with
+  `norm/collect/budget-exceeded` (exit `1`); content is never truncated.
+- The compatibility handshake lists `norm-spec/collect/v2` under
+  `machineApis` and the `norm-spec/collect-v2-cli/v1` suite under
+  `conformanceSuites`.
 
 ## File format (A1)
 

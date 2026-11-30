@@ -782,3 +782,69 @@ of real work, so an invalid target is consumer state drift that should
 fail loudly, not a per-entry status to paper over. A new version
 identifier, rather than an optional field inside v1, keeps one version
 on one response shape and leaves the frozen contract untouched.
+
+## D021 — collect/v2 wire shape, CLI surface, and suite identity
+
+**Decision.** This record fixes the details D020 delegated to implementation
+("exact shape fixed with the v2 contract fixtures"; "the exact bundle identity
+is fixed when the v2 fixtures land"). It changes no D020 semantics.
+
+1. **CLI.** `--target` becomes repeatable. Exactly one `--target` without
+   `--batch` stays `collect/v1` byte for byte. Two or more `--target` values,
+   or `--batch` with at least one, select `collect/v2`. `--batch` without a
+   target reports `norm/usage/missing-argument` on `--target` (exit `2`);
+   more than 8 `--target` occurrences report `norm/usage/target-limit` on
+   `--target` (exit `2`) before any filesystem work. `--root`,
+   `--legacy-format`, and `--pretty` apply unchanged.
+2. **Response.** `{"apiVersion":"norm-spec/collect/v2","root":".","scopes":[…]}`
+   with one scope per surviving target, in request order, each
+   `{"target": <normalized root-relative directory, "." for the root>,
+   "norms":[…]}` most-specific-first. Every entry carries `path` and
+   `digest` (`sha256:` plus lowercase hex of the raw file bytes). A full
+   entry also carries `frontmatter` and `body`; a reference entry is exactly
+   `{"path","digest"}`. The first scope in request order that sees a file
+   carries the full entry; later scopes carry the reference at the same chain
+   position. A scope without `.norm` files has `"norms": []`.
+3. **Validation order.** Target count, then root, then every target in request
+   order (not-found, outside-root, and not-directory as in v1), then
+   collection. Any failure is one `norm-spec/error/v1` envelope with no
+   partial response. A missing target fails the whole request with
+   `norm/path/not-found`: batch targets are directories of real work, and a
+   missing one is consumer state drift that must be visible.
+4. **Budget.** One budget spans the batch: the raw bytes of every file rendered
+   in full, summed, must not exceed 262,144 bytes (256 KiB, the family's
+   established prompt-context ceiling). Exceeding it fails with
+   `norm/collect/budget-exceeded` (exit `1`); content is never truncated.
+5. **Suite identity.** The v2 cases ship in a second bundle,
+   `tests/contract-collect-v2/`, under suite `norm-spec/collect-v2-cli/v1`
+   with its own lock and digest. `tests/contract/` is byte-identical before
+   and after. `scripts/update-contract-lock.sh`,
+   `scripts/export-contract-bundle.sh`, and `norm-spec-conformance --suite`
+   take the suite as a parameter.
+6. **Discovery.** `machineApis` lists `norm-spec/collect/v2`. A new
+   `conformanceSuites` array lists every suite identity, the A1 suite first
+   and identical to the existing `conformance` object, which is unchanged.
+   The runner's compatibility check is per suite; the v2 suite additionally
+   requires `norm-spec/collect/v2` in `machineApis`.
+7. **Rust facade.** `CollectBatchRequest::new(root, targets)` and
+   `collect_batch` join `collect`; the response and entry types are
+   re-exported. `norm-spec/rust-api/v1` is unchanged because the addition is
+   additive.
+8. **Release archive.** The D016 archive inventory, the canonical Skill, and
+   the single exported `contract/` bundle are unchanged by this decision.
+   Shipping the v2 bundle inside release archives is a separate
+   release-contract decision once a consumer needs it offline.
+
+**Context.** D020 (2026-09-03) adopted batch collect with every open question
+pinned to a recommended position and left the wire shape, the budget number,
+and the bundle identity to the implementation. Stable `v0.1.0` shipped on
+2026-11-27, so the post-stable work starts now.
+
+**Rationale.** Reference entries keep `path` and `digest` so a consumer can
+verify identity against the full entry, and full entries remain a superset of
+the v1 `CollectedNorm` shape, which keeps the adapters' projection code
+almost unchanged. Counting raw `--target` occurrences for the cap matches the
+matrix (exactly 8 accepted, 9 rejected) and keeps validation free of
+filesystem state. 256 KiB mirrors the adapters' fail-not-truncate ceiling so a
+v2 response can never exceed what a consumer already accepts. A second bundle
+keeps the frozen A1 digest untouched, which downstream sealed payloads verify.
