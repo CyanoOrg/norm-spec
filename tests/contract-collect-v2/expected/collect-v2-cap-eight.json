@@ -1,0 +1,110 @@
+{
+  "apiVersion": "norm-spec/collect/v2",
+  "root": ".",
+  "scopes": [
+    {
+      "target": "d1",
+      "norms": [
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4",
+          "frontmatter": {
+            "metadata": {
+              "layer": "fixture-root",
+              "scope": "./",
+              "version": "1.0"
+            }
+          },
+          "body": "# Fixture root"
+        }
+      ]
+    },
+    {
+      "target": "d2",
+      "norms": [
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    },
+    {
+      "target": "d3",
+      "norms": [
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    },
+    {
+      "target": "d4",
+      "norms": [
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    },
+    {
+      "target": "d5",
+      "norms": [
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    },
+    {
+      "target": "empty",
+      "norms": [
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    },
+    {
+      "target": "src",
+      "norms": [
+        {
+          "path": "src/.norm",
+          "digest": "sha256:9e8fb3a7e31d4fd5dad606b77592184dad423ccbfa8af1f7d727437f6e793dcf",
+          "frontmatter": {
+            "metadata": {
+              "layer": "fixture-src",
+              "scope": "src/",
+              "version": "1.0"
+            }
+          },
+          "body": "# Fixture src"
+        },
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    },
+    {
+      "target": "docs",
+      "norms": [
+        {
+          "path": "docs/.norm",
+          "digest": "sha256:c24537e72db940d4b18aa9f5b4d77dedb67f2bc89e1fcf5c7d3b0a97b912aa06",
+          "frontmatter": {
+            "metadata": {
+              "layer": "fixture-docs",
+              "scope": "docs/",
+              "version": "1.0"
+            }
+          },
+          "body": "# Fixture docs"
+        },
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    }
+  ]
+}

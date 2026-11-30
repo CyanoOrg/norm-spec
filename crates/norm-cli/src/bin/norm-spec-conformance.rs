@@ -5,6 +5,7 @@ mod conformance;
 use std::{path::PathBuf, process::ExitCode};
 
 use clap::{CommandFactory, Parser, error::ErrorKind};
+use norm_spec_core::contract_suite;
 
 use conformance::{ConformanceReport, run};
 
@@ -21,6 +22,9 @@ struct Cli {
     /// Exact exported contract bundle to verify and execute.
     #[arg(long)]
     contract_dir: Option<PathBuf>,
+    /// Contract suite the bundle must belong to (default: the A1 suite).
+    #[arg(long, default_value = "norm-spec/a1-cli/v1")]
+    suite: String,
     /// Pretty-print the JSON report.
     #[arg(long)]
     pretty: bool,
@@ -43,6 +47,15 @@ fn main() -> ExitCode {
         }
     };
 
+    let Some(suite) = contract_suite(&arguments.suite) else {
+        let message = format!(
+            "unknown suite {}; this runner ships {}",
+            arguments.suite,
+            known_suites()
+        );
+        return emit(&ConformanceReport::usage(message), arguments.pretty, 2);
+    };
+
     let (Some(candidate), Some(contract_dir)) = (arguments.candidate, arguments.contract_dir)
     else {
         let message = Cli::command()
@@ -54,8 +67,16 @@ fn main() -> ExitCode {
         return emit(&ConformanceReport::usage(message), arguments.pretty, 2);
     };
 
-    let outcome = run(&candidate, &contract_dir);
+    let outcome = run(&candidate, &contract_dir, suite);
     emit(&outcome.report, arguments.pretty, outcome.exit_code)
+}
+
+fn known_suites() -> String {
+    norm_spec_core::CONTRACT_SUITES
+        .iter()
+        .map(|suite| suite.id)
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn emit(report: &ConformanceReport, pretty: bool, exit_code: u8) -> ExitCode {

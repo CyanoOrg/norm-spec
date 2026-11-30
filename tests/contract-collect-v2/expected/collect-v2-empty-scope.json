@@ -1,0 +1,27 @@
+{
+  "apiVersion": "norm-spec/collect/v2",
+  "root": ".",
+  "scopes": [
+    {
+      "target": "empty",
+      "norms": []
+    },
+    {
+      "target": "src",
+      "norms": [
+        {
+          "path": "src/.norm",
+          "digest": "sha256:9e8fb3a7e31d4fd5dad606b77592184dad423ccbfa8af1f7d727437f6e793dcf",
+          "frontmatter": {
+            "metadata": {
+              "layer": "fixture-src",
+              "scope": "src/",
+              "version": "1.0"
+            }
+          },
+          "body": "# Fixture src"
+        }
+      ]
+    }
+  ]
+}

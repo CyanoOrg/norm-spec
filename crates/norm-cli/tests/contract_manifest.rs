@@ -7,12 +7,12 @@ use std::{
 };
 
 use norm_spec_core::{
-    COLLECT_API_VERSION, ERROR_API_VERSION, INIT_API_VERSION, PARSE_API_VERSION, SCAN_API_VERSION,
-    VALIDATE_API_VERSION,
+    COLLECT_API_VERSION, COLLECT_V2_API_VERSION, ERROR_API_VERSION, INIT_API_VERSION,
+    PARSE_API_VERSION, SCAN_API_VERSION, VALIDATE_API_VERSION,
 };
 
 const COMMANDS: [&str; 5] = ["parse", "collect", "validate", "init", "scan"];
-const MACHINE_PROTOCOLS: [&str; 6] = [
+const A1_MACHINE_PROTOCOLS: [&str; 6] = [
     PARSE_API_VERSION,
     COLLECT_API_VERSION,
     VALIDATE_API_VERSION,
@@ -20,6 +20,56 @@ const MACHINE_PROTOCOLS: [&str; 6] = [
     SCAN_API_VERSION,
     ERROR_API_VERSION,
 ];
+const COLLECT_V2_MACHINE_PROTOCOLS: [&str; 2] = [COLLECT_V2_API_VERSION, ERROR_API_VERSION];
+const KNOWN_PROTOCOLS: [&str; 7] = [
+    PARSE_API_VERSION,
+    COLLECT_API_VERSION,
+    COLLECT_V2_API_VERSION,
+    VALIDATE_API_VERSION,
+    INIT_API_VERSION,
+    SCAN_API_VERSION,
+    ERROR_API_VERSION,
+];
+
+/// One contract bundle and the completeness rules its manifest must satisfy.
+struct ContractProfile {
+    name: &'static str,
+    directory: &'static str,
+    collect_protocol: &'static str,
+    collect_flags: &'static [&'static str],
+    required_protocols: &'static [&'static str],
+    required_commands: &'static [&'static str],
+    human_mode_commands: &'static [&'static str],
+    flagged_commands: &'static [&'static str],
+}
+
+const A1_PROFILE: ContractProfile = ContractProfile {
+    name: "A1",
+    directory: "tests/contract",
+    collect_protocol: COLLECT_API_VERSION,
+    collect_flags: &["--root", "--target", "--legacy-format", "--pretty"],
+    required_protocols: &A1_MACHINE_PROTOCOLS,
+    required_commands: &COMMANDS,
+    human_mode_commands: &["validate", "init", "scan"],
+    flagged_commands: &["global", "parse", "collect", "validate", "init", "scan"],
+};
+
+const COLLECT_V2_PROFILE: ContractProfile = ContractProfile {
+    name: "collect/v2",
+    directory: "tests/contract-collect-v2",
+    collect_protocol: COLLECT_V2_API_VERSION,
+    collect_flags: &[
+        "--root",
+        "--target",
+        "--legacy-format",
+        "--pretty",
+        "--batch",
+    ],
+    required_protocols: &COLLECT_V2_MACHINE_PROTOCOLS,
+    required_commands: &["collect"],
+    human_mode_commands: &[],
+    flagged_commands: &["collect"],
+};
 const MATCH_MODES: [&str; 6] = [
     "empty",
     "exact",
@@ -117,10 +167,10 @@ fn is_json_string_array(value: &str) -> bool {
     })
 }
 
-fn success_protocol(command: &str) -> Option<&'static str> {
+fn success_protocol(command: &str, profile: &ContractProfile) -> Option<&'static str> {
     match command {
         "parse" => Some(PARSE_API_VERSION),
-        "collect" => Some(COLLECT_API_VERSION),
+        "collect" => Some(profile.collect_protocol),
         "validate" => Some(VALIDATE_API_VERSION),
         "init" => Some(INIT_API_VERSION),
         "scan" => Some(SCAN_API_VERSION),
@@ -128,11 +178,11 @@ fn success_protocol(command: &str) -> Option<&'static str> {
     }
 }
 
-fn command_flags(command: &str) -> &'static [&'static str] {
+fn command_flags(command: &str, profile: &ContractProfile) -> &'static [&'static str] {
     match command {
         "global" => &["--version", "-V", "--help", "-h"],
         "parse" => &["--legacy-format", "--pretty"],
-        "collect" => &["--root", "--target", "--legacy-format", "--pretty"],
+        "collect" => profile.collect_flags,
         "validate" => &[
             "--all",
             "--root",
@@ -328,6 +378,7 @@ fn check_case_protocol<'a>(
     contract: &Path,
     case: &ContractCase<'a>,
     evidence: &mut ContractEvidence<'a>,
+    profile: &ContractProfile,
 ) {
     if case.protocol == "-" {
         assert!(
@@ -343,7 +394,7 @@ fn check_case_protocol<'a>(
     }
 
     assert!(
-        MACHINE_PROTOCOLS.contains(&case.protocol),
+        KNOWN_PROTOCOLS.contains(&case.protocol),
         "case {} names unknown protocol {}",
         case.id,
         case.protocol
@@ -371,7 +422,7 @@ fn check_case_protocol<'a>(
     } else {
         assert_eq!(
             Some(case.protocol),
-            success_protocol(case.command),
+            success_protocol(case.command, profile),
             "case {} protocol does not match command",
             case.id
         );
@@ -388,6 +439,7 @@ fn inspect_manifest<'a>(
     contract: &Path,
     contents: &'a str,
     requirements: &BTreeSet<&str>,
+    profile: &ContractProfile,
 ) -> ContractEvidence<'a> {
     let mut evidence = ContractEvidence::default();
     for (line_number, line) in data_lines(contents) {
@@ -416,7 +468,7 @@ fn inspect_manifest<'a>(
             case.id,
             case.exit_code
         );
-        for flag in command_flags(case.command) {
+        for flag in command_flags(case.command, profile) {
             if case.arguments.contains(&format!("\"{flag}\"")) {
                 evidence.observed_flags.insert((case.command, *flag));
             }
@@ -430,7 +482,7 @@ fn inspect_manifest<'a>(
                 .into_iter()
                 .filter(|item| *item != "-"),
         );
-        check_case_protocol(contract, &case, &mut evidence);
+        check_case_protocol(contract, &case, &mut evidence, profile);
         for requirement_id in case.covers.split(',') {
             assert!(
                 requirements.contains(requirement_id),
@@ -443,10 +495,15 @@ fn inspect_manifest<'a>(
     evidence
 }
 
-fn assert_complete(requirements: &BTreeSet<&str>, evidence: &ContractEvidence<'_>) {
+fn assert_complete(
+    profile: &ContractProfile,
+    requirements: &BTreeSet<&str>,
+    evidence: &ContractEvidence<'_>,
+) {
     assert!(
         !evidence.case_ids.is_empty(),
-        "contract manifest must contain cases"
+        "{} contract manifest must contain cases",
+        profile.name
     );
     for requirement_id in requirements {
         assert!(
@@ -454,36 +511,52 @@ fn assert_complete(requirements: &BTreeSet<&str>, evidence: &ContractEvidence<'_
             "Gate B requirement {requirement_id} has no manifest case"
         );
     }
-    for protocol in MACHINE_PROTOCOLS {
+    for protocol in profile.required_protocols {
         assert!(
             evidence.protocols.contains(protocol),
-            "manifest is missing protocol {protocol}"
+            "{} manifest is missing protocol {protocol}",
+            profile.name
         );
     }
-    for command in COMMANDS {
+    for command in profile.required_commands {
         assert!(
             evidence.machine_success.contains(command),
-            "manifest is missing machine success coverage for {command}"
+            "{} manifest is missing machine success coverage for {command}",
+            profile.name
         );
         assert!(
             evidence.machine_errors.contains(command),
-            "manifest is missing machine error coverage for {command}"
+            "{} manifest is missing machine error coverage for {command}",
+            profile.name
         );
     }
-    for command in ["validate", "init", "scan"] {
+    for command in profile.human_mode_commands {
         assert!(
             evidence.human_modes.contains(command),
-            "manifest is missing human success coverage for {command}"
+            "{} manifest is missing human success coverage for {command}",
+            profile.name
         );
     }
-    for command in ["global", "parse", "collect", "validate", "init", "scan"] {
-        for flag in command_flags(command) {
+    for command in profile.flagged_commands {
+        for flag in command_flags(command, profile) {
             assert!(
                 evidence.observed_flags.contains(&(command, *flag)),
-                "manifest has no case exercising {command} flag {flag}"
+                "{} manifest has no case exercising {command} flag {flag}",
+                profile.name
             );
         }
     }
+}
+
+fn check_contract(profile: &ContractProfile) {
+    let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let contract = repository.join(profile.directory);
+    let requirement_text = read_required(&contract.join("requirements.tsv"));
+    let manifest_text = read_required(&contract.join("manifest.tsv"));
+    let requirements = load_requirements(&requirement_text);
+    let evidence = inspect_manifest(&contract, &manifest_text, &requirements, profile);
+    assert_complete(profile, &requirements, &evidence);
+    assert_no_orphan_expectations(&contract, &evidence.expectations);
 }
 
 fn assert_no_orphan_expectations(contract: &Path, referenced: &BTreeSet<&str>) {
@@ -510,13 +583,11 @@ fn assert_no_orphan_expectations(contract: &Path, referenced: &BTreeSet<&str>) {
 }
 
 #[test]
-fn contract_manifest_is_complete_and_self_contained() {
-    let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let contract = repository.join("tests/contract");
-    let requirement_text = read_required(&contract.join("requirements.tsv"));
-    let manifest_text = read_required(&contract.join("manifest.tsv"));
-    let requirements = load_requirements(&requirement_text);
-    let evidence = inspect_manifest(&contract, &manifest_text, &requirements);
-    assert_complete(&requirements, &evidence);
-    assert_no_orphan_expectations(&contract, &evidence.expectations);
+fn a1_contract_manifest_is_complete_and_self_contained() {
+    check_contract(&A1_PROFILE);
+}
+
+#[test]
+fn collect_v2_contract_manifest_is_complete_and_self_contained() {
+    check_contract(&COLLECT_V2_PROFILE);
 }

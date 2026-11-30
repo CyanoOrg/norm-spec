@@ -7,10 +7,8 @@ mod suite;
 use std::{collections::BTreeSet, fs, path::Path, process::Command};
 
 use norm_spec_core::{
-    A1_CLI_CASE_COUNT, A1_CLI_CONTRACT_DIGEST, A1_CLI_SUITE_ID, COLLECT_API_VERSION,
     COMPATIBILITY_API_VERSION, CONFORMANCE_API_VERSION, CONTRACT_BUNDLE_API_VERSION,
-    CompatibilityResponse, ERROR_API_VERSION, FORMAT_ID, INIT_API_VERSION, PARSE_API_VERSION,
-    RUST_API_VERSION, SCAN_API_VERSION, VALIDATE_API_VERSION,
+    CompatibilityResponse, ContractSuite, FORMAT_ID, RUST_API_VERSION,
 };
 
 pub(crate) use model::ConformanceReport;
@@ -22,7 +20,11 @@ struct Preflight {
     executable: bool,
 }
 
-pub(crate) fn run(candidate: &Path, contract_dir: &Path) -> RunOutcome {
+pub(crate) fn run(
+    candidate: &Path,
+    contract_dir: &Path,
+    suite: &'static ContractSuite,
+) -> RunOutcome {
     let candidate = match fs::canonicalize(candidate) {
         Ok(candidate) if candidate.is_file() => candidate,
         _ => {
@@ -33,24 +35,26 @@ pub(crate) fn run(candidate: &Path, contract_dir: &Path) -> RunOutcome {
                         "norm/conformance/candidate-unavailable",
                         "The candidate is unavailable.",
                     )],
+                    suite,
                 ),
                 exit_code: 2,
             };
         }
     };
-    let preflight = discover(&candidate);
+    let preflight = discover(&candidate, suite);
     if !preflight.executable {
         return RunOutcome {
             report: ConformanceReport::incomplete(
                 preflight.candidate,
                 preflight.issue.into_iter().collect(),
+                suite,
             ),
             exit_code: 2,
         };
     }
     let mut issues: Vec<_> = preflight.issue.into_iter().collect();
 
-    let verified = match bundle::verify(contract_dir) {
+    let verified = match bundle::verify(contract_dir, suite) {
         Ok(verified) => verified,
         Err(error) => {
             let code = match error.kind {
@@ -59,23 +63,27 @@ pub(crate) fn run(candidate: &Path, contract_dir: &Path) -> RunOutcome {
                 bundle::BundleErrorKind::UnsafePath => "norm/conformance/bundle-unsafe-path",
             };
             return RunOutcome {
-                report: ConformanceReport::incomplete(preflight.candidate, {
-                    issues.push(ConformanceIssue::new(code, error.message));
-                    issues
-                }),
+                report: ConformanceReport::incomplete(
+                    preflight.candidate,
+                    {
+                        issues.push(ConformanceIssue::new(code, error.message));
+                        issues
+                    },
+                    suite,
+                ),
                 exit_code: 2,
             };
         }
     };
     let version = preflight.candidate.version.as_deref();
-    let suite = suite::execute(&candidate, &verified.root, version);
-    let complete = suite.executed == A1_CLI_CASE_COUNT && suite.issue.is_none();
-    if let Some(issue) = suite.issue {
+    let outcome = suite::execute(&candidate, &verified.root, version, suite.case_count);
+    let complete = outcome.executed == suite.case_count && outcome.issue.is_none();
+    if let Some(issue) = outcome.issue {
         issues.push(issue);
     }
-    let failed = suite.failures.len();
-    let passed = suite.executed.saturating_sub(failed);
-    let not_executed = A1_CLI_CASE_COUNT.saturating_sub(suite.executed);
+    let failed = outcome.failures.len();
+    let passed = outcome.executed.saturating_sub(failed);
+    let not_executed = suite.case_count.saturating_sub(outcome.executed);
     let compatible = preflight.candidate.compatibility == "compatible";
     let (status, exit_code) = if !complete {
         ("error", 2)
@@ -87,25 +95,25 @@ pub(crate) fn run(candidate: &Path, contract_dir: &Path) -> RunOutcome {
     RunOutcome {
         report: ConformanceReport {
             api_version: CONFORMANCE_API_VERSION.to_owned(),
-            suite: model::SuiteIdentity::current(),
+            suite: model::SuiteIdentity::for_suite(suite),
             candidate: preflight.candidate,
             status: status.to_owned(),
             complete,
             summary: model::ReportSummary {
-                declared: A1_CLI_CASE_COUNT,
-                executed: suite.executed,
+                declared: suite.case_count,
+                executed: outcome.executed,
                 passed,
                 failed,
                 not_executed,
             },
             issues,
-            failures: suite.failures,
+            failures: outcome.failures,
         },
         exit_code,
     }
 }
 
-fn discover(candidate: &Path) -> Preflight {
+fn discover(candidate: &Path, suite: &ContractSuite) -> Preflight {
     let Ok(output) = Command::new(candidate).arg("compatibility").output() else {
         return Preflight {
             candidate: CandidateIdentity::unavailable(),
@@ -123,7 +131,7 @@ fn discover(candidate: &Path) -> Preflight {
         Ok(response) if structurally_valid(&response) => response,
         _ => return unavailable_discovery(),
     };
-    let compatible = compatible(&response);
+    let compatible = compatible(&response, suite);
     Preflight {
         candidate: CandidateIdentity {
             name: Some(response.product.name),
@@ -137,7 +145,10 @@ fn discover(candidate: &Path) -> Preflight {
         issue: (!compatible).then(|| {
             ConformanceIssue::new(
                 "norm/conformance/candidate-incompatible",
-                "The candidate compatibility identity does not match the requested suite.",
+                format!(
+                    "The candidate compatibility identity does not match the requested suite {}.",
+                    suite.id
+                ),
             )
         }),
         executable: true,
@@ -163,28 +174,24 @@ fn structurally_valid(response: &CompatibilityResponse) -> bool {
         && !response.conformance.contract_digest.trim().is_empty()
 }
 
-fn compatible(response: &CompatibilityResponse) -> bool {
+fn compatible(response: &CompatibilityResponse, suite: &ContractSuite) -> bool {
     let machine_apis: BTreeSet<_> = response.machine_apis.iter().map(String::as_str).collect();
-    let required: BTreeSet<_> = [
-        COLLECT_API_VERSION,
-        COMPATIBILITY_API_VERSION,
-        ERROR_API_VERSION,
-        INIT_API_VERSION,
-        PARSE_API_VERSION,
-        SCAN_API_VERSION,
-        VALIDATE_API_VERSION,
-    ]
-    .into_iter()
-    .collect();
+    let required: BTreeSet<_> = suite.required_machine_apis.iter().copied().collect();
+    let primary = &response.conformance;
+    let identified = response
+        .conformance_suites
+        .iter()
+        .any(|listed| listed == &norm_spec_core::CompatibilityConformance::for_suite(suite));
     response.api_version == COMPATIBILITY_API_VERSION
         && response.product.name == "norm-spec"
         && response.formats.iter().any(|format| format == FORMAT_ID)
         && response.rust_api.id == RUST_API_VERSION
         && response.rust_api.package == "norm-spec"
         && required.is_subset(&machine_apis)
-        && response.conformance.bundle_api == CONTRACT_BUNDLE_API_VERSION
-        && response.conformance.report_api == CONFORMANCE_API_VERSION
-        && response.conformance.suite == A1_CLI_SUITE_ID
-        && response.conformance.case_count == A1_CLI_CASE_COUNT
-        && response.conformance.contract_digest == A1_CLI_CONTRACT_DIGEST
+        && primary.bundle_api == CONTRACT_BUNDLE_API_VERSION
+        && primary.report_api == CONFORMANCE_API_VERSION
+        && primary.suite == norm_spec_core::A1_CLI_SUITE_ID
+        && primary.case_count == norm_spec_core::A1_CLI_CASE_COUNT
+        && primary.contract_digest == norm_spec_core::A1_CLI_CONTRACT_DIGEST
+        && identified
 }

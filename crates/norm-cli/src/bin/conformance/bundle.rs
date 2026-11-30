@@ -6,9 +6,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use norm_spec_core::{
-    A1_CLI_CASE_COUNT, A1_CLI_CONTRACT_DIGEST, A1_CLI_SUITE_ID, CONTRACT_BUNDLE_API_VERSION,
-};
+use norm_spec_core::{CONTRACT_BUNDLE_API_VERSION, ContractSuite};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
@@ -45,7 +43,7 @@ pub(super) struct VerifiedBundle {
     pub(super) root: PathBuf,
 }
 
-pub(super) fn verify(path: &Path) -> Result<VerifiedBundle, BundleError> {
+pub(super) fn verify(path: &Path, suite: &ContractSuite) -> Result<VerifiedBundle, BundleError> {
     let root =
         fs::canonicalize(path).map_err(|_| unavailable("The contract bundle is unavailable."))?;
     if !root.is_dir() {
@@ -57,12 +55,12 @@ pub(super) fn verify(path: &Path) -> Result<VerifiedBundle, BundleError> {
         .map_err(|_| mismatch("The contract bundle lock is invalid."))?;
 
     if lock.api_version != CONTRACT_BUNDLE_API_VERSION
-        || lock.suite != A1_CLI_SUITE_ID
-        || lock.case_count != A1_CLI_CASE_COUNT
-        || lock.contract_digest != A1_CLI_CONTRACT_DIGEST
+        || lock.suite != suite.id
+        || lock.case_count != suite.case_count
+        || lock.contract_digest != suite.contract_digest
     {
         return Err(mismatch(
-            "The contract bundle identity does not match the compiled suite.",
+            "The contract bundle identity does not match the requested compiled suite.",
         ));
     }
 

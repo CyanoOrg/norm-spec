@@ -41,6 +41,8 @@ enum Command {
     /// Parse a .norm file into a versioned JSON response.
     Parse(ParseArgs),
     /// Collect inherited .norm files for a target directory.
+    ///
+    /// Repeat --target (or add --batch) for one collect/v2 response.
     Collect(CollectArgs),
     /// Validate one or more .norm files.
     Validate(ValidateArgs),

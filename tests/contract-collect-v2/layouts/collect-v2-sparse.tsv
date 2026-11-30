@@ -1,0 +1,4 @@
+# kind	path	value
+dir	empty	-
+dir	src	-
+copy	src/.norm	fixtures/valid/src.norm.fixture

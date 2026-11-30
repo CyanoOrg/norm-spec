@@ -59,6 +59,51 @@ pub fn collect_candidate_paths(
     Ok(candidates)
 }
 
+/// One normalized batch scope: the root-relative target directory and its chain.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ScopeChain {
+    /// Normalized target directory relative to the root; empty for the root.
+    pub target: PathBuf,
+    /// Candidate `.norm` paths from the most-specific directory to root.
+    pub candidates: Vec<PathBuf>,
+}
+
+/// Return one candidate chain per normalized target, collapsing repeats.
+///
+/// Every target is normalized before any identity decision: a file target
+/// begins at its parent directory, so a repeated target and a file together
+/// with its parent collapse into the earlier scope. Ancestor-overlapping
+/// targets remain distinct scopes. Scopes keep request order.
+///
+/// # Errors
+///
+/// Returns [`CollectPathError::OutsideRoot`] when any target is absolute or
+/// contains a parent-directory component.
+pub fn collect_batch_candidate_paths<'a>(
+    targets: impl IntoIterator<Item = (&'a Path, bool)>,
+) -> Result<Vec<ScopeChain>, CollectPathError> {
+    let mut scopes: Vec<ScopeChain> = Vec::new();
+    for (target, target_is_file) in targets {
+        let normalized = contained_relative_path(target)?;
+        let directory = if target_is_file {
+            normalized
+                .parent()
+                .unwrap_or_else(|| Path::new(""))
+                .to_path_buf()
+        } else {
+            normalized
+        };
+        if scopes.iter().any(|scope| scope.target == directory) {
+            continue;
+        }
+        scopes.push(ScopeChain {
+            target: directory,
+            candidates: collect_candidate_paths(target, target_is_file)?,
+        });
+    }
+    Ok(scopes)
+}
+
 /// Render a root-relative project path with portable separators.
 #[must_use]
 pub fn project_path(path: &Path) -> String {
@@ -88,7 +133,10 @@ fn contained_relative_path(path: &Path) -> Result<PathBuf, CollectPathError> {
 mod tests {
     use std::path::{Path, PathBuf};
 
-    use super::{CollectPathError, collect_candidate_paths, project_path};
+    use super::{
+        CollectPathError, ScopeChain, collect_batch_candidate_paths, collect_candidate_paths,
+        project_path,
+    };
 
     #[test]
     fn directory_candidates_are_most_specific_first() {
@@ -130,6 +178,51 @@ mod tests {
         );
         assert_eq!(
             collect_candidate_paths(Path::new("/outside"), false),
+            Err(CollectPathError::OutsideRoot)
+        );
+    }
+
+    #[test]
+    fn batch_chains_normalize_then_collapse_into_the_earlier_scope() {
+        let targets = [
+            (Path::new("docs/module/file.txt"), true),
+            (Path::new("docs/module"), false),
+            (Path::new("src"), false),
+            (Path::new("docs"), false),
+            (Path::new("docs/./module"), false),
+            (Path::new(""), false),
+        ];
+        assert_eq!(
+            collect_batch_candidate_paths(targets),
+            Ok(vec![
+                ScopeChain {
+                    target: PathBuf::from("docs/module"),
+                    candidates: vec![
+                        PathBuf::from("docs/module/.norm"),
+                        PathBuf::from("docs/.norm"),
+                        PathBuf::from(".norm"),
+                    ],
+                },
+                ScopeChain {
+                    target: PathBuf::from("src"),
+                    candidates: vec![PathBuf::from("src/.norm"), PathBuf::from(".norm")],
+                },
+                ScopeChain {
+                    target: PathBuf::from("docs"),
+                    candidates: vec![PathBuf::from("docs/.norm"), PathBuf::from(".norm")],
+                },
+                ScopeChain {
+                    target: PathBuf::from(""),
+                    candidates: vec![PathBuf::from(".norm")],
+                },
+            ])
+        );
+    }
+
+    #[test]
+    fn batch_rejects_any_escaping_target() {
+        assert_eq!(
+            collect_batch_candidate_paths([(Path::new("docs"), false), (Path::new("../x"), false)]),
             Err(CollectPathError::OutsideRoot)
         );
     }

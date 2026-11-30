@@ -1,0 +1,44 @@
+{
+  "apiVersion": "norm-spec/collect/v2",
+  "root": ".",
+  "scopes": [
+    {
+      "target": "src",
+      "norms": [
+        {
+          "path": "src/.norm",
+          "digest": "sha256:d21073bb032395191704b56e728ea9dd0d4555bed91ff13f493bb10f85013df9",
+          "frontmatter": {
+            "metadata": {
+              "layer": "example",
+              "scope": "./",
+              "version": "1.0"
+            }
+          },
+          "body": "# Minimal project"
+        },
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4",
+          "frontmatter": {
+            "metadata": {
+              "layer": "fixture-root",
+              "scope": "./",
+              "version": "1.0"
+            }
+          },
+          "body": "# Fixture root"
+        }
+      ]
+    },
+    {
+      "target": "docs",
+      "norms": [
+        {
+          "path": ".norm",
+          "digest": "sha256:bd31cd4475f01edc01ffab322221bc4e91c3af949fde016536935506143cc0a4"
+        }
+      ]
+    }
+  ]
+}

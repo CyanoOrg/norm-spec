@@ -1,0 +1,27 @@
+# requirement_id	description
+collect-v2.machine	Batch collect emits the collect/v2 machine response by default.
+collect-v2.repeatable-target	Repeatable --target values produce one scope per target.
+collect-v2.single-target-batch	--batch with one target yields a one-scope collect/v2 response.
+collect-v2.pretty	Batch collect pretty mode changes JSON whitespace only.
+collect-v2.default-root	Batch collect defaults root to the current directory.
+collect-v2.request-order	Scopes appear in request order regardless of lexical or depth order.
+collect-v2.specificity-order	Entries are most-specific-first within every scope.
+collect-v2.repeat-collapse	A repeated target collapses into the earlier scope.
+collect-v2.file-parent-collapse	A file target and its parent directory collapse into one scope.
+collect-v2.ancestor-overlap	Ancestor-overlapping targets stay distinct scopes sharing bytes by reference.
+collect-v2.root-target	The root target renders as a dot scope.
+collect-v2.dedupe-by-reference	A shared norm renders in full once in the first scope and by reference later.
+collect-v2.empty-scope	A scope without norm files yields an empty section and success.
+collect-v2.all-empty	All-empty scopes yield the typed empty success.
+collect-v2.absolute-inside-root	An absolute target inside the root is accepted and rendered relative.
+collect-v2.legacy	Batch collect legacy mode parses pre-A1 discovered norms.
+collect-v2.stability	Identical requests produce identical responses.
+collect-v2.target-limit	More than eight targets fail as usage before any collection.
+collect-v2.required-target	Batch collect without a target reports a usage error.
+collect-v2.missing-target	A missing target fails the whole request.
+collect-v2.outside-root	An outside-root target fails the whole request with no partial response.
+collect-v2.missing-root	A missing project root fails the request before collection.
+collect-v2.root-not-directory	A non-directory project root fails the request.
+collect-v2.malformed-norm	A malformed discovered norm fails the whole request.
+collect-v2.symlink-norm	A symlink discovered norm fails the whole request.
+collect-v2.budget	Output above the shared budget fails without truncation.

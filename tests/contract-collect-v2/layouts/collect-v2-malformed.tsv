@@ -1,0 +1,4 @@
+# kind	path	value
+dir	docs/module	-
+dir	src	-
+copy	docs/module/.norm	fixtures/invalid/missing-closing-fence.norm.invalid

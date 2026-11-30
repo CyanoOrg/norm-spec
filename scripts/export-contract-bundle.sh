@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" -ne 1 ]]; then
-  echo "usage: scripts/export-contract-bundle.sh <empty-destination>" >&2
+if [[ "$#" -lt 1 || "$#" -gt 2 ]]; then
+  echo "usage: scripts/export-contract-bundle.sh <empty-destination> [contract-dir]" >&2
   exit 2
 fi
 
 repo_root="$(git rev-parse --show-toplevel)"
-contract_source="$repo_root/tests/contract"
+contract_source="$repo_root/${2:-tests/contract}"
 destination="$1"
+if [[ ! -d "$contract_source" ]]; then
+  echo "contract directory is unavailable: $contract_source" >&2
+  exit 2
+fi
 
 if [[ -e "$destination" ]] && [[ ! -d "$destination" ]]; then
   echo "contract destination is not a directory: $destination" >&2
@@ -31,4 +35,4 @@ mkdir -p "$destination/schema/profiles"
 cp "$repo_root/schema/norm-schema.json" "$destination/schema/norm-schema.json"
 cp "$repo_root/schema/profiles/"*.json "$destination/schema/profiles/"
 
-echo "Exported the locked A1 CLI contract bundle to $destination"
+echo "Exported the locked contract bundle from $contract_source to $destination"

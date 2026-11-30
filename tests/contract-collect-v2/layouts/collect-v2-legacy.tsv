@@ -1,0 +1,5 @@
+# kind	path	value
+dir	src	-
+dir	docs	-
+copy	.norm	fixtures/valid/root.norm.fixture
+copy	src/.norm	fixtures/valid/minimal.norm.legacy

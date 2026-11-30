@@ -1,0 +1,10 @@
+{
+  "apiVersion": "norm-spec/collect/v2",
+  "root": ".",
+  "scopes": [
+    {
+      "target": "empty",
+      "norms": []
+    }
+  ]
+}

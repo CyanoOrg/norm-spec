@@ -1,0 +1,5 @@
+# kind	path	value
+dir	docs	-
+dir	src	-
+copy	docs/actual.norm	fixtures/valid/minimal.norm
+symlink-file	docs/.norm	actual.norm

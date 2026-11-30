@@ -1,8 +1,6 @@
 //! Versioned conformance report model.
 
-use norm_spec_core::{
-    A1_CLI_CASE_COUNT, A1_CLI_CONTRACT_DIGEST, A1_CLI_SUITE_ID, CONFORMANCE_API_VERSION,
-};
+use norm_spec_core::{CONFORMANCE_API_VERSION, ContractSuite};
 use serde::Serialize;
 
 #[derive(Debug, Serialize)]
@@ -14,11 +12,11 @@ pub(super) struct SuiteIdentity {
 }
 
 impl SuiteIdentity {
-    pub(super) fn current() -> Self {
+    pub(super) fn for_suite(suite: &ContractSuite) -> Self {
         Self {
-            id: A1_CLI_SUITE_ID.to_owned(),
-            case_count: A1_CLI_CASE_COUNT,
-            contract_digest: A1_CLI_CONTRACT_DIGEST.to_owned(),
+            id: suite.id.to_owned(),
+            case_count: suite.case_count,
+            contract_digest: suite.contract_digest.to_owned(),
         }
     }
 }
@@ -91,22 +89,27 @@ impl ConformanceReport {
         Self::incomplete(
             CandidateIdentity::unavailable(),
             vec![ConformanceIssue::new("norm/conformance/usage", message)],
+            &norm_spec_core::A1_CLI_SUITE,
         )
     }
 
-    pub(super) fn incomplete(candidate: CandidateIdentity, issues: Vec<ConformanceIssue>) -> Self {
+    pub(super) fn incomplete(
+        candidate: CandidateIdentity,
+        issues: Vec<ConformanceIssue>,
+        suite: &ContractSuite,
+    ) -> Self {
         Self {
             api_version: CONFORMANCE_API_VERSION.to_owned(),
-            suite: SuiteIdentity::current(),
+            suite: SuiteIdentity::for_suite(suite),
             candidate,
             status: "error".to_owned(),
             complete: false,
             summary: ReportSummary {
-                declared: A1_CLI_CASE_COUNT,
+                declared: suite.case_count,
                 executed: 0,
                 passed: 0,
                 failed: 0,
-                not_executed: A1_CLI_CASE_COUNT,
+                not_executed: suite.case_count,
             },
             issues,
             failures: Vec::new(),

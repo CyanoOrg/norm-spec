@@ -16,10 +16,11 @@ pub use assets::{
     PROFILE_NAMES, SchemaLoadError, embedded_schema_bundle, profile_template,
     schema_bundle_from_dir,
 };
-pub use collect::{CollectRequest, collect};
+pub use collect::{CollectBatchRequest, CollectRequest, collect, collect_batch};
 pub use error::{ApiError, FailureClass};
 pub use norm_spec_core::{
-    CollectResponse, CollectedNorm, Diagnostic, ErrorDetail, ParsedNorm, ValidateResponse,
-    ValidationResult, ValidationStatus, ValidationSummary,
+    CollectResponse, CollectV2Response, CollectedEntry, CollectedNorm, CollectedScope, Diagnostic,
+    ErrorDetail, ParsedNorm, ValidateResponse, ValidationResult, ValidationStatus,
+    ValidationSummary,
 };
 pub use validate::{ValidateRequest, validate};

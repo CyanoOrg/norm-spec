@@ -1,0 +1,7 @@
+{
+  "apiVersion": "norm-spec/error/v1",
+  "command": "collect",
+  "error": {
+    "code": "norm/collect/budget-exceeded"
+  }
+}

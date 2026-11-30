@@ -71,8 +71,13 @@ pub(super) struct SuiteOutcome {
     pub(super) issue: Option<ConformanceIssue>,
 }
 
-pub(super) fn execute(candidate: &Path, bundle: &Path, version: Option<&str>) -> SuiteOutcome {
-    let cases = match read_cases(bundle) {
+pub(super) fn execute(
+    candidate: &Path,
+    bundle: &Path,
+    version: Option<&str>,
+    expected_cases: usize,
+) -> SuiteOutcome {
+    let cases = match read_cases(bundle, expected_cases) {
         Ok(cases) => cases,
         Err(message) => return setup_failure(0, message),
     };
@@ -130,7 +135,7 @@ pub(super) fn execute(candidate: &Path, bundle: &Path, version: Option<&str>) ->
     }
 }
 
-fn read_cases(bundle: &Path) -> Result<Vec<ContractCase>, String> {
+fn read_cases(bundle: &Path, expected_cases: usize) -> Result<Vec<ContractCase>, String> {
     let manifest = fs::read_to_string(bundle.join("manifest.tsv"))
         .map_err(|_| "The verified contract manifest became unavailable.".to_owned())?;
     let mut cases = Vec::new();
@@ -164,7 +169,7 @@ fn read_cases(bundle: &Path) -> Result<Vec<ContractCase>, String> {
             exit_code,
         });
     }
-    if cases.len() != norm_spec_core::A1_CLI_CASE_COUNT {
+    if cases.len() != expected_cases {
         return Err("The verified contract manifest has the wrong case count.".to_owned());
     }
     Ok(cases)

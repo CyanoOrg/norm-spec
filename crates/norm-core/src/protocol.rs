@@ -4,10 +4,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
-    A1_CLI_CASE_COUNT, A1_CLI_SUITE_ID, COLLECT_API_VERSION, COMPATIBILITY_API_VERSION,
-    CONFORMANCE_API_VERSION, CONTRACT_BUNDLE_API_VERSION, ERROR_API_VERSION, FORMAT_ID,
-    INIT_API_VERSION, PARSE_API_VERSION, ParsedNorm, RUST_API_VERSION, SCAN_API_VERSION,
-    VALIDATE_API_VERSION, crate_version,
+    A1_CLI_CASE_COUNT, A1_CLI_SUITE_ID, COLLECT_API_VERSION, COLLECT_V2_API_VERSION,
+    COMPATIBILITY_API_VERSION, CONFORMANCE_API_VERSION, CONTRACT_BUNDLE_API_VERSION, ContractSuite,
+    ERROR_API_VERSION, FORMAT_ID, INIT_API_VERSION, PARSE_API_VERSION, ParsedNorm,
+    RUST_API_VERSION, SCAN_API_VERSION, VALIDATE_API_VERSION, crate_version,
 };
 
 /// Exact product identity reported by compatibility discovery.
@@ -65,15 +65,32 @@ pub struct CompatibilityResponse {
     /// Supported machine API identifiers in lexical order.
     #[serde(rename = "machineApis")]
     pub machine_apis: Vec<String>,
-    /// Frozen conformance surface.
+    /// Frozen conformance surface of the primary (A1) suite; unchanged.
     pub conformance: CompatibilityConformance,
+    /// Every conformance suite this product ships, primary suite first.
+    #[serde(rename = "conformanceSuites")]
+    pub conformance_suites: Vec<CompatibilityConformance>,
+}
+
+impl CompatibilityConformance {
+    /// Construct the identity of one shipped suite.
+    #[must_use]
+    pub fn for_suite(suite: &ContractSuite) -> Self {
+        Self {
+            bundle_api: CONTRACT_BUNDLE_API_VERSION.to_owned(),
+            report_api: CONFORMANCE_API_VERSION.to_owned(),
+            suite: suite.id.to_owned(),
+            case_count: suite.case_count,
+            contract_digest: suite.contract_digest.to_owned(),
+        }
+    }
 }
 
 impl CompatibilityResponse {
     /// Construct discovery for the compiled product and an exact contract digest.
     #[must_use]
     pub fn current(contract_digest: impl Into<String>) -> Self {
-        Self {
+        let mut response = Self {
             api_version: COMPATIBILITY_API_VERSION.to_owned(),
             product: CompatibilityProduct {
                 name: "norm-spec".to_owned(),
@@ -87,6 +104,7 @@ impl CompatibilityResponse {
             },
             machine_apis: [
                 COLLECT_API_VERSION,
+                COLLECT_V2_API_VERSION,
                 COMPATIBILITY_API_VERSION,
                 ERROR_API_VERSION,
                 INIT_API_VERSION,
@@ -104,7 +122,19 @@ impl CompatibilityResponse {
                 case_count: A1_CLI_CASE_COUNT,
                 contract_digest: contract_digest.into(),
             },
-        }
+            conformance_suites: Vec::new(),
+        };
+        // The primary entry is the `conformance` object itself, so the two can
+        // never disagree; every further suite follows in registry order.
+        response.conformance_suites = std::iter::once(response.conformance.clone())
+            .chain(
+                crate::CONTRACT_SUITES
+                    .iter()
+                    .skip(1)
+                    .map(CompatibilityConformance::for_suite),
+            )
+            .collect();
+        response
     }
 }
 
@@ -176,6 +206,108 @@ impl CollectResponse {
             root: ".".to_owned(),
             target: target.into(),
             norms,
+        }
+    }
+}
+
+/// One entry in a `collect/v2` scope chain.
+///
+/// Every entry carries `path` and `digest`. A full entry also carries the
+/// parsed `frontmatter` and `body`; a reference entry, which names a file
+/// another scope rendered in full, carries only `path` and `digest`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct CollectedEntry {
+    /// Convention-file path relative to the collection root.
+    pub path: String,
+    /// Portable content digest of the raw file bytes.
+    pub digest: String,
+    /// Parsed YAML frontmatter; absent on a reference entry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frontmatter: Option<Value>,
+    /// Trimmed Markdown body; absent on a reference entry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub body: Option<String>,
+}
+
+impl CollectedEntry {
+    /// Construct a full entry from its portable path, digest, and parsed data.
+    #[must_use]
+    pub fn full(path: impl Into<String>, digest: impl Into<String>, parsed: ParsedNorm) -> Self {
+        Self {
+            path: path.into(),
+            digest: digest.into(),
+            frontmatter: Some(parsed.frontmatter),
+            body: Some(parsed.body),
+        }
+    }
+
+    /// Construct a reference entry naming a file rendered in full elsewhere.
+    #[must_use]
+    pub fn reference(path: impl Into<String>, digest: impl Into<String>) -> Self {
+        Self {
+            path: path.into(),
+            digest: digest.into(),
+            frontmatter: None,
+            body: None,
+        }
+    }
+
+    /// Whether this entry only references a file rendered in full elsewhere.
+    #[must_use]
+    pub const fn is_reference(&self) -> bool {
+        self.frontmatter.is_none()
+    }
+
+    /// Return the parsed convention when this is a full entry.
+    #[must_use]
+    pub fn parsed(&self) -> Option<ParsedNorm> {
+        Some(ParsedNorm {
+            frontmatter: self.frontmatter.clone()?,
+            body: self.body.clone()?,
+        })
+    }
+}
+
+/// One target's convention chain in a `collect/v2` response.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct CollectedScope {
+    /// Normalized target directory relative to the root; `.` for the root.
+    pub target: String,
+    /// Chain entries ordered from most-specific to least-specific.
+    pub norms: Vec<CollectedEntry>,
+}
+
+impl CollectedScope {
+    /// Construct one scope from its portable target directory and entries.
+    #[must_use]
+    pub fn new(target: impl Into<String>, norms: Vec<CollectedEntry>) -> Self {
+        Self {
+            target: target.into(),
+            norms,
+        }
+    }
+}
+
+/// Successful batch (multi-target) `collect` machine response.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct CollectV2Response {
+    /// Version of the batch collect response protocol.
+    #[serde(rename = "apiVersion")]
+    pub api_version: String,
+    /// Root marker for all paths in the response.
+    pub root: String,
+    /// One scope per surviving target, in request order.
+    pub scopes: Vec<CollectedScope>,
+}
+
+impl CollectV2Response {
+    /// Construct a versioned batch collection response.
+    #[must_use]
+    pub fn new(scopes: Vec<CollectedScope>) -> Self {
+        Self {
+            api_version: COLLECT_V2_API_VERSION.to_owned(),
+            root: ".".to_owned(),
+            scopes,
         }
     }
 }
@@ -436,9 +568,9 @@ mod tests {
     use serde_json::json;
 
     use super::{
-        CollectResponse, CollectedNorm, CompatibilityResponse, Diagnostic, ErrorDetail,
-        ErrorResponse, InitAction, InitResponse, ParseResponse, ValidateResponse, ValidationResult,
-        ValidationStatus,
+        CollectResponse, CollectV2Response, CollectedEntry, CollectedNorm, CollectedScope,
+        CompatibilityResponse, Diagnostic, ErrorDetail, ErrorResponse, InitAction, InitResponse,
+        ParseResponse, ValidateResponse, ValidationResult, ValidationStatus,
     };
     use crate::ParsedNorm;
 
@@ -468,6 +600,7 @@ mod tests {
                 },
                 "machineApis": [
                     "norm-spec/collect/v1",
+                    "norm-spec/collect/v2",
                     "norm-spec/compatibility/v1",
                     "norm-spec/error/v1",
                     "norm-spec/init/v1",
@@ -481,9 +614,99 @@ mod tests {
                     "suite": "norm-spec/a1-cli/v1",
                     "caseCount": 82,
                     "contractDigest": "sha256:example"
-                }
+                },
+                "conformanceSuites": [
+                    {
+                        "bundleApi": "norm-spec/contract-bundle/v1",
+                        "reportApi": "norm-spec/conformance/v1",
+                        "suite": "norm-spec/a1-cli/v1",
+                        "caseCount": 82,
+                        "contractDigest": "sha256:example"
+                    },
+                    {
+                        "bundleApi": "norm-spec/contract-bundle/v1",
+                        "reportApi": "norm-spec/conformance/v1",
+                        "suite": "norm-spec/collect-v2-cli/v1",
+                        "caseCount": 24,
+                        "contractDigest": "sha256:89df10e7008ab38c56c4348f72d9d1bfd771e925708d7809bb044a172f04e954"
+                    }
+                ]
             })
         );
+    }
+
+    #[test]
+    fn batch_response_renders_full_and_reference_entries() {
+        let response = CollectV2Response::new(vec![
+            CollectedScope::new(
+                "docs/module",
+                vec![
+                    CollectedEntry::full(
+                        "docs/module/.norm",
+                        "sha256:aaa",
+                        ParsedNorm {
+                            frontmatter: json!({"metadata": {"layer": "module"}}),
+                            body: "# Module".to_owned(),
+                        },
+                    ),
+                    CollectedEntry::full(
+                        ".norm",
+                        "sha256:bbb",
+                        ParsedNorm {
+                            frontmatter: json!({"metadata": {"layer": "root"}}),
+                            body: "# Root".to_owned(),
+                        },
+                    ),
+                ],
+            ),
+            CollectedScope::new(
+                "src",
+                vec![CollectedEntry::reference(".norm", "sha256:bbb")],
+            ),
+            CollectedScope::new("empty", Vec::new()),
+        ]);
+        assert_eq!(
+            json_value(&response),
+            json!({
+                "apiVersion": "norm-spec/collect/v2",
+                "root": ".",
+                "scopes": [
+                    {
+                        "target": "docs/module",
+                        "norms": [
+                            {
+                                "path": "docs/module/.norm",
+                                "digest": "sha256:aaa",
+                                "frontmatter": {"metadata": {"layer": "module"}},
+                                "body": "# Module"
+                            },
+                            {
+                                "path": ".norm",
+                                "digest": "sha256:bbb",
+                                "frontmatter": {"metadata": {"layer": "root"}},
+                                "body": "# Root"
+                            }
+                        ]
+                    },
+                    {
+                        "target": "src",
+                        "norms": [{"path": ".norm", "digest": "sha256:bbb"}]
+                    },
+                    {"target": "empty", "norms": []}
+                ]
+            })
+        );
+        assert!(
+            response.scopes[0]
+                .norms
+                .iter()
+                .all(|entry| !entry.is_reference())
+        );
+        assert!(response.scopes[1].norms[0].is_reference());
+        assert!(response.scopes[1].norms[0].parsed().is_none());
+        let round_trip: CollectV2Response = serde_json::from_value(json_value(&response))
+            .unwrap_or_else(|error| panic!("batch response should round-trip: {error}"));
+        assert_eq!(round_trip, response);
     }
 
     #[test]

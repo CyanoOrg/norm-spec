@@ -13,13 +13,26 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$repo_root"
-bash scripts/update-contract-lock.sh
-if ! git diff --exit-code -- tests/contract/bundle.lock.json; then
-  echo "contract bundle lock is stale; regenerate and commit it" >&2
-  exit 1
-fi
+# Every shipped bundle: its lock must regenerate byte-identically and its export
+# must verify and execute against the compiled candidate under its own suite.
+suites=(
+  "tests/contract|norm-spec/a1-cli/v1|82"
+  "tests/contract-collect-v2|norm-spec/collect-v2-cli/v1|24"
+)
+index=0
+for entry in "${suites[@]}"; do
+  IFS='|' read -r contract_dir suite_id case_count <<<"$entry"
+  index=$((index + 1))
+  bash scripts/update-contract-lock.sh "$contract_dir" "$suite_id" "$case_count"
+  if ! git diff --exit-code -- "$contract_dir/bundle.lock.json"; then
+    echo "contract bundle lock is stale for $suite_id; regenerate and commit it" >&2
+    exit 1
+  fi
+  bash scripts/export-contract-bundle.sh "$check_root/bundle-$index" "$contract_dir" >/dev/null
+  export_paths[index]="$check_root/bundle-$index"
+  suite_ids[index]="$suite_id"
+done
 
-bash scripts/export-contract-bundle.sh "$check_root/bundle"
 cargo build -p norm-spec-cli --bins
 
 target_root="${CARGO_TARGET_DIR:-$repo_root/target}"
@@ -33,5 +46,7 @@ if [[ ! -x "$candidate" ]] || [[ ! -x "$runner" ]]; then
   exit 1
 fi
 
-"$runner" --candidate "$candidate" --contract-dir "$check_root/bundle"
-echo "Locked contract bundle and arbitrary-candidate conformance passed."
+for i in "${!export_paths[@]}"; do
+  "$runner" --candidate "$candidate" --contract-dir "${export_paths[$i]}" --suite "${suite_ids[$i]}"
+done
+echo "Locked contract bundles and arbitrary-candidate conformance passed for every suite."

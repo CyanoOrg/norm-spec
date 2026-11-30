@@ -1,0 +1,5 @@
+# kind	path	value
+dir	large	-
+dir	src	-
+copy	large/.norm	fixtures/valid/large.norm.fixture
+copy	src/.norm	fixtures/valid/src.norm.fixture

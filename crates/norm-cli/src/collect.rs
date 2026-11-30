@@ -3,7 +3,10 @@
 use std::{path::PathBuf, process::ExitCode};
 
 use clap::Args;
-use norm_spec::{ApiError, CollectRequest, ErrorDetail, FailureClass, collect};
+use norm_spec::{
+    ApiError, CollectBatchRequest, CollectRequest, ErrorDetail, FailureClass, collect,
+    collect_batch,
+};
 
 use crate::output::{EXIT_OPERATION, EXIT_USAGE, emit_error, emit_json};
 
@@ -13,8 +16,14 @@ pub(crate) struct CollectArgs {
     #[arg(long, default_value = ".")]
     root: PathBuf,
     /// Directory or file whose inherited conventions should be collected.
+    ///
+    /// Repeat it, or add --batch, to collect every target in one collect/v2
+    /// response; a single target without --batch stays collect/v1.
+    #[arg(long = "target", value_name = "TARGET")]
+    target: Vec<PathBuf>,
+    /// Collect every --target in one collect/v2 response (at most 8 targets).
     #[arg(long)]
-    target: Option<PathBuf>,
+    batch: bool,
     /// Accept the pre-A1 `# Title` followed by YAML format.
     #[arg(long)]
     legacy_format: bool,
@@ -24,7 +33,10 @@ pub(crate) struct CollectArgs {
 }
 
 pub(crate) fn run(args: &CollectArgs) -> ExitCode {
-    let Some(target) = args.target.as_deref() else {
+    if args.batch || args.target.len() >= 2 {
+        return run_batch(args);
+    }
+    let Some(target) = args.target.first() else {
         return emit_error(
             "collect",
             ErrorDetail::new(
@@ -37,6 +49,16 @@ pub(crate) fn run(args: &CollectArgs) -> ExitCode {
         );
     };
     match collect(CollectRequest::new(&args.root, target).legacy_format(args.legacy_format)) {
+        Ok(response) => emit_json(&response, args.pretty, 0),
+        Err(error) => emit_api_error("collect", error, args.pretty),
+    }
+}
+
+fn run_batch(args: &CollectArgs) -> ExitCode {
+    let targets = args.target.iter().map(PathBuf::as_path);
+    match collect_batch(
+        CollectBatchRequest::new(&args.root, targets).legacy_format(args.legacy_format),
+    ) {
         Ok(response) => emit_json(&response, args.pretty, 0),
         Err(error) => emit_api_error("collect", error, args.pretty),
     }

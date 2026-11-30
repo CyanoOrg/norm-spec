@@ -10,7 +10,8 @@ use std::{
 
 use serde_json::Value;
 
-const EXECUTABLE_CASES: usize = 82;
+const A1_EXECUTABLE_CASES: usize = norm_spec_core::A1_CLI_CASE_COUNT;
+const COLLECT_V2_EXECUTABLE_CASES: usize = norm_spec_core::COLLECT_V2_CLI_CASE_COUNT;
 static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug)]
@@ -61,8 +62,10 @@ impl Drop for IsolatedRoot {
     }
 }
 
-fn contract_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/contract")
+fn contract_root(directory: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(directory)
 }
 
 fn read_required(path: &Path) -> String {
@@ -515,14 +518,13 @@ fn assert_machine_protocol(case: &ContractCase, stdout: &str) {
     }
 }
 
-#[test]
-fn implemented_contract_cases_execute_without_skips() {
-    let contract = contract_root();
+fn execute_contract_without_skips(directory: &str, expected_cases: usize) {
+    let contract = contract_root(directory);
     let cases = executable_cases(&contract);
     assert_eq!(
         cases.len(),
-        EXECUTABLE_CASES,
-        "the executable slice inventory changed"
+        expected_cases,
+        "the executable case inventory of {directory} changed"
     );
 
     for case in &cases {
@@ -548,6 +550,16 @@ fn implemented_contract_cases_execute_without_skips() {
         assert_stream(&contract, case, "stderr", stderr, &root, &fixture);
         assert_machine_protocol(case, stdout);
     }
+}
+
+#[test]
+fn a1_contract_cases_execute_without_skips() {
+    execute_contract_without_skips("tests/contract", A1_EXECUTABLE_CASES);
+}
+
+#[test]
+fn collect_v2_contract_cases_execute_without_skips() {
+    execute_contract_without_skips("tests/contract-collect-v2", COLLECT_V2_EXECUTABLE_CASES);
 }
 
 #[test]
