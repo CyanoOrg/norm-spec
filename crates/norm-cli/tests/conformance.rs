@@ -113,6 +113,18 @@ const A1_BUNDLE: &str = "tests/contract";
 const COLLECT_V2_BUNDLE: &str = "tests/contract-collect-v2";
 const COLLECT_V2_SUITE: &str = "norm-spec/collect-v2-cli/v1";
 
+/// Assert a runner exit code, printing the report on mismatch so a hosted
+/// failure is diagnosable from the log alone.
+fn assert_exit_code(output: &Output, expected: i32, context: &str) {
+    assert!(
+        output.status.code() == Some(expected),
+        "{context}: expected exit {expected}, got {:?}\nstdout: {}\nstderr: {}",
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 fn report(output: &Output) -> Value {
     assert!(output.stderr.is_empty());
     serde_json::from_slice(&output.stdout)
@@ -250,7 +262,7 @@ fn current_candidate_executes_the_exact_collect_v2_suite() {
         &bundle,
         Some(COLLECT_V2_SUITE),
     );
-    assert_eq!(output.status.code(), Some(0));
+    assert_exit_code(&output, 0, "collect/v2 suite against the current candidate");
     let value = report(&output);
     assert_eq!(value["suite"]["id"], COLLECT_V2_SUITE);
     assert_eq!(value["suite"]["caseCount"], 24);
@@ -314,7 +326,11 @@ fn a_candidate_without_batch_collect_is_incompatible_for_the_v2_suite_only() {
     let root = TemporaryRoot::new("no-collect-v2-batch");
     let batch = export_bundle(&root.path, COLLECT_V2_BUNDLE);
     let output = run_suite(&candidate, &batch, Some(COLLECT_V2_SUITE));
-    assert_eq!(output.status.code(), Some(1));
+    assert_exit_code(
+        &output,
+        1,
+        "candidate without collect/v2 against the v2 suite",
+    );
     let value = report(&output);
     assert_eq!(value["candidate"]["compatibility"], "incompatible");
     assert_eq!(value["complete"], true);

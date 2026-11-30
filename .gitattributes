@@ -1,4 +1,6 @@
+# Contract bundles are hash-locked: every byte must survive any checkout.
 tests/contract/** text eol=lf
+tests/contract-collect-v2/** text eol=lf
 tests/compatibility/** text eol=lf
 tests/adoption/** text eol=lf
 schema/** text eol=lf
