@@ -33,8 +33,8 @@ hosted CI. The D017 RC rehearsal is complete through public validation: signed
 tag, GitHub Pre-release, all three crates.io packages, and public binary, Rust,
 conformance, and Skill paths bind RC release commit `5c781964`. Stable
 `v0.1.0` shipped on 2026-11-27 from `f11c632` after approval and exact
-promotion, with all public paths verified. D020 batch collection is the
-post-stable backlog.
+promotion, with all public paths verified. D020 batch collection (`collect/v2`, wire
+shape fixed in D021) is implemented and ships with the next minor release.
 Host-specific injection and enforcement stay downstream.
 
 Read first:

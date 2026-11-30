@@ -5,6 +5,28 @@ Versioning and keeps changes under `[Unreleased]` until release preparation.
 
 ## [Unreleased]
 
+### Added
+
+- Batch (multi-target) collect as `norm-spec/collect/v2` (D020; wire shape
+  fixed in D021). A repeatable `--target`, or `--batch` with one target,
+  returns one response of request-ordered scopes; entries are
+  most-specific-first and carry a `sha256:` content digest, and a `.norm`
+  shared by several scopes is rendered in full once and by reference
+  afterwards. The whole request is validated before any convention is read,
+  at most 8 targets are accepted, and one 256 KiB budget spans the batch
+  without truncation. A single `--target` without `--batch` remains
+  `collect/v1` byte for byte. The Rust facade gains `CollectBatchRequest` and
+  `collect_batch` under the unchanged `norm-spec/rust-api/v1`.
+- The compatibility handshake lists `norm-spec/collect/v2` under
+  `machineApis` and every suite under a new `conformanceSuites` array; the
+  existing `conformance` object is unchanged.
+- A second locked contract bundle, `tests/contract-collect-v2`, under suite
+  `norm-spec/collect-v2-cli/v1` with 24 cases. The frozen A1 bundle and
+  digest are untouched. `norm-spec-conformance --suite`,
+  `scripts/update-contract-lock.sh`, and `scripts/export-contract-bundle.sh`
+  take the suite as a parameter, and `scripts/check-contract-bundle.sh`
+  verifies every bundle.
+
 ## [0.1.0] - 2026-11-26
 
 ### Changed

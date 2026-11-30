@@ -63,6 +63,41 @@ most-specific-first inheritance. Missing, outside-root, unreadable, malformed,
 or symbolic-link convention inputs return `ApiError`; they never return an
 empty successful ruleset.
 
+### Batch collect
+
+```rust
+use std::path::Path;
+use norm_spec::{CollectBatchRequest, collect_batch};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let response = collect_batch(CollectBatchRequest::new(
+        Path::new("project"),
+        [Path::new("docs/module"), Path::new("src")],
+    ))?;
+    for scope in &response.scopes {
+        for entry in &scope.norms {
+            if entry.is_reference() {
+                continue; // an earlier scope rendered this file in full
+            }
+            println!("{} {}", scope.target, entry.path);
+        }
+    }
+    Ok(())
+}
+```
+
+`collect_batch` returns the `norm-spec/collect/v2` shape: scopes in request
+order, entries most-specific-first, a `digest` on every entry, and reference
+entries (`is_reference()`) for files an earlier scope rendered in full. Every
+target is validated before any convention is read. A usage failure names no
+target (`norm/usage/missing-argument`) or more than `COLLECT_V2_MAX_TARGETS`
+(`norm/usage/target-limit`); the v1 failures apply to the root and every
+target; and an operation failure `norm/collect/budget-exceeded` means the
+batch exceeds `COLLECT_V2_SIZE_BUDGET_BYTES` of rendered content. Identical
+requests produce identical responses. The addition is additive, so the Rust
+API identifier stays `norm-spec/rust-api/v1`: discover batch support through
+the handshake's `machineApis` entry `norm-spec/collect/v2`.
+
 ## Validate
 
 ```rust
@@ -116,9 +151,10 @@ norm compatibility --pretty
 ```
 
 The `norm-spec/compatibility/v1` response names the accepted format, public
-Rust surface, machine APIs, bundle/report protocols, frozen suite count, and
-exact contract digest. Consumers compare required identifiers directly;
-product SemVer is identity data, not a protocol substitute.
+Rust surface, machine APIs, bundle/report protocols, the frozen primary suite
+count and exact contract digest (`conformance`), and every shipped suite under
+`conformanceSuites`. Consumers compare required identifiers directly; product
+SemVer is identity data, not a protocol substitute.
 
 The CLI package also installs an independent runner:
 
@@ -126,21 +162,26 @@ The CLI package also installs an independent runner:
 norm-spec-conformance \
   --candidate /exact/path/to/norm \
   --contract-dir /exact/path/to/exported-bundle \
+  --suite norm-spec/a1-cli/v1 \
   --pretty
 ```
 
 The bundle must match `norm-spec/contract-bundle/v1` byte identities. Missing,
 altered, extra, symbolic-link, or unsafe-path content fails before execution.
-An executable but incompatible candidate still runs all 82 cases; mismatches
-produce a complete failure report, while unavailable execution evidence
-produces an explicit incomplete error. There is no sibling, network, registry,
+A bundle verifies only under its own suite (`--suite`, default
+`norm-spec/a1-cli/v1`; `tests/contract-collect-v2` ships as
+`norm-spec/collect-v2-cli/v1`). An executable but incompatible candidate still
+runs every case of the requested suite; mismatches produce a complete failure
+report, while unavailable execution evidence produces an explicit incomplete
+error. There is no sibling, network, registry,
 help-text, copied-Schema, empty-success, or skip fallback.
 
 Repository maintainers regenerate, export, and verify the canonical bundle
 with:
 
 ```bash
-bash scripts/update-contract-lock.sh
-bash scripts/export-contract-bundle.sh path/to/empty-destination
-bash scripts/check-contract-bundle.sh
+bash scripts/update-contract-lock.sh            # the frozen A1 bundle
+bash scripts/update-contract-lock.sh tests/contract-collect-v2 norm-spec/collect-v2-cli/v1 24
+bash scripts/export-contract-bundle.sh path/to/empty-destination [contract-dir]
+bash scripts/check-contract-bundle.sh           # every shipped bundle
 ```

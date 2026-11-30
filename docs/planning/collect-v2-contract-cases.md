@@ -78,6 +78,32 @@ output data, and exit codes.
 - C24 — v1 single-target responses remain byte-identical to rc.1 for
   identical inputs.
 
+## Landed mapping (2026-11-30)
+
+The fixtures landed in `tests/contract-collect-v2` under suite
+`norm-spec/collect-v2-cli/v1` (24 cases, D021). Matrix item → manifest case:
+
+- C1 `collect-v2-two-targets` · C2 `collect-v2-single-target-batch` · C3 every
+  success case (the runner asserts `apiVersion` and the expectation asserts
+  `root` and the scope shape) · C4 `collect-v2-reversed-order` · C5 every
+  multi-entry success case · C6 `collect-v2-repeat-collapses` · C7
+  `collect-v2-file-parent-collapse` · C8/C9/C10 `collect-v2-two-targets`,
+  `collect-v2-reversed-order`, `collect-v2-ancestor-overlap` · C11
+  `collect-v2-ancestor-overlap` · C12 `collect-v2-outside-root` (an escaping
+  relative target canonicalizes to the outside sibling) · C13
+  `collect-v2-absolute-target` · C14 `collect-v2-outside-root` · C15
+  `collect-v2-missing-root` and `collect-v2-root-not-directory` · C16
+  `collect-v2-cap-eight` / `collect-v2-cap-nine` · C17
+  `collect-v2-batch-missing-target` · C18 `collect-v2-empty-scope` · C19
+  `collect-v2-all-empty` · C20 `collect-v2-budget` · C21
+  `collect-v2-repeat-identical` plus the facade byte-identity test · C22
+  `tests/compatibility/expected.json` through `compatibility.rs` · C23 the
+  unchanged A1 lock digest · C24 the unchanged A1 suite.
+- Beyond the matrix: `collect-v2-pretty`, `collect-v2-default-root`,
+  `collect-v2-root-scope`, `collect-v2-legacy`, `collect-v2-missing-target`,
+  `collect-v2-malformed-norm`, and `collect-v2-symlink-norm` fix the
+  flag, root-marker, legacy, and fail-closed behavior of the batch path.
+
 ## Implementation-order note
 
 D020 fixes the order: this matrix informs the contract fixtures step,

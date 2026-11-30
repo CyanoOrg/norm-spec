@@ -44,4 +44,9 @@ identifier.
 
 Post-stable additive backlog: batch (multi-target) collect as
 `collect/v2` — decided in D020, specified in
-`docs/planning/batch-collect-proposal.md`.
+`docs/planning/batch-collect-proposal.md`, wire shape fixed in D021.
+Implementation is complete: 24 locked cases in `tests/contract-collect-v2`
+and the engine, facade, CLI, handshake, and runner changes land through one
+pull request. It ships with the next minor release; the release itself is a
+separate maintainer checkpoint and the D016 archive still exports only the A1
+bundle.

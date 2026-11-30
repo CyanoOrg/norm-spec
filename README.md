@@ -105,6 +105,7 @@ Or install the current development binary from this checkout:
 cargo install --path crates/norm-cli --locked
 norm parse path/to/.norm --pretty
 norm collect --root . --target path/to/directory --pretty
+norm collect --root . --target path/to/directory --target other/directory --pretty
 norm validate --all --strict
 norm init --profile module --output path/to/.norm
 norm scan --root . --text

@@ -15,9 +15,22 @@
   approval. The DSH reminder lifecycle was recorded as downstream use
   evidence.
   [RC release record](v0.1.0-rc.1-release.md)
-- D020 is the post-stable backlog for batch (multi-target) collection.
-  The existing `collect/v2` proposal and contract case matrix carry
-  the scope for the minor version line.
+- D020 batch collect is implemented (2026-11-30; D021 fixes the wire
+  shape) and lands through PR #9 from `feat/collect-v2`, rebased onto the
+  post-stable `main`. `norm-spec/collect/v2` ships a repeatable
+  `--target` and `--batch`, request-ordered scopes with `sha256:` digests
+  and reference entries, whole-request validation, the 8-target cap, and one
+  256 KiB budget. The 24 v2 cases live in a second locked bundle,
+  `tests/contract-collect-v2` (`norm-spec/collect-v2-cli/v1`,
+  `sha256:89df10e7…e954`); the A1 bundle and digest are byte-identical. The
+  handshake lists `norm-spec/collect/v2` and `conformanceSuites`; the runner
+  takes `--suite`. Gates on the rebased branch: fmt, strict Clippy, rustdoc,
+  86 workspace tests (Gate B and Gate C for both bundles, 10 conformance
+  paths), `check-contract-bundle.sh` for every suite, and hosted CI on
+  Linux, macOS, and Windows. Shipping is the next minor release's release
+  preparation; the D016 archive still exports only the A1 bundle, and the
+  dsh (WS3) and pi (WS-E) adoptions follow the release with deliberate pin
+  bumps.
   [Batch collection plan](batch-collect-proposal.md) ·
   [Contract case matrix](collect-v2-contract-cases.md)
 - The maintainer confirmed standalone-first product positioning, one canonical
@@ -449,10 +462,12 @@ Family governance unification executed on 2026-08-18 (D019):
       complete; executable checklist drafted in
       `docs/planning/v0.1.0-stable-promotion.md`. (Published 2026-11-27
       from `f11c632`; evidence in the promotion record above.)
-- [ ] Implement batch multi-target collect as `collect/v2` per D020 and
+- [x] Implement batch multi-target collect as `collect/v2` per D020 and
       `docs/planning/batch-collect-proposal.md` (acceptance matrix in
       `docs/planning/collect-v2-contract-cases.md`): protocol identifier
       and manifest entry, a new contract-bundle identity for v2 cases
       (the locked 82-case A1 bundle is not mutated), `norm-core` engine,
       facade and repeatable `--target` CLI, handshake listing, and
-      integration docs. Starts after stable promotion.
+      integration docs. (Implemented 2026-11-30 on `feat/collect-v2` after
+      stable promotion; D021 fixes the wire shape and the suite identity.
+      Release preparation is a separate checkpoint.)

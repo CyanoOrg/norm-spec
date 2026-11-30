@@ -178,3 +178,39 @@ adapter must pin an exact upstream revision, tag, or versioned contract; verify
 compatibility; preserve fail-closed behavior; and test its own event lifecycle,
 path resolution, permissions, tool coverage, and presentation. It must not copy
 the parser, schemas, validator, or contract fixtures into a new authority.
+
+### Batch collect discovery and adoption
+
+`collect/v1` accepts exactly one target and stays frozen. Batch collection is
+`collect/v2` (D020/D021): repeat `--target`, or add `--batch` to a single
+target, and the response carries one scope per target in request order, each
+most-specific-first, with a `sha256:` digest on every entry. A `.norm` shared
+by several scopes is rendered in full once and appears elsewhere as a
+`{"path","digest"}` reference entry, so a consumer that already projects v1
+`norms` can consume full entries unchanged and skip references.
+
+Discover it before use; do not infer it from the product version:
+
+```bash
+norm compatibility --pretty
+```
+
+Gate the protocol and the suite you verify against in the same handshake:
+`machineApis` lists `norm-spec/collect/v2` and `conformanceSuites` lists
+`norm-spec/collect-v2-cli/v1` beside the primary A1 identity. The runner
+verifies a bundle only under its own suite:
+
+```bash
+norm-spec-conformance --candidate /exact/path/to/norm \
+  --contract-dir /exact/path/to/exported-bundle \
+  --suite norm-spec/collect-v2-cli/v1
+```
+
+Adopt deliberately: bump the pinned upstream version, replace the per-target
+fan-out and projection-layer merge with one `collect/v2` call per step, and
+keep the per-scope chain order the engine returns. The whole request fails
+with one `norm-spec/error/v1` envelope — `norm/usage/target-limit` above 8
+targets, `norm/usage/missing-argument` without one, the v1 path codes for the
+root and every target, and `norm/collect/budget-exceeded` when the rendered
+bytes exceed 262,144 — so treat any error as state drift to surface, never as
+an empty ruleset. The release archive still exports only the A1 bundle.
