@@ -445,9 +445,10 @@ Family governance unification executed on 2026-08-18 (D019):
       old monolithic ruleset was deleted, not retained — superseded by D019).
 - [x] Verify the migrations and reduce `cyano-bot` to Write (2026-08-18;
       extended to all three family repositories per D019).
-- [ ] Promote stable `v0.1.0` only after the public RC criteria are
+- [x] Promote stable `v0.1.0` only after the public RC criteria are
       complete; executable checklist drafted in
-      `docs/planning/v0.1.0-stable-promotion.md`.
+      `docs/planning/v0.1.0-stable-promotion.md`. (Published 2026-11-27
+      from `f11c632`; evidence in the promotion record above.)
 - [ ] Implement batch multi-target collect as `collect/v2` per D020 and
       `docs/planning/batch-collect-proposal.md` (acceptance matrix in
       `docs/planning/collect-v2-contract-cases.md`): protocol identifier
