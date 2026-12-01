@@ -6,7 +6,9 @@ promotion planning. Revised 2026-09-03 after a joint review against the
 adapter-side target-context plan: each open question now carries an
 explicit recommended position. Adopted 2026-09-03 as decision D020 in
 `docs/decisions.md`; this document remains the design rationale and is
-not itself a decision record.
+not itself a decision record. Implemented 2026-11-30 on `main` with the wire
+shape fixed in D021; the landed case mapping is in
+`docs/planning/collect-v2-contract-cases.md`.
 
 ## Problem
 

@@ -18,8 +18,9 @@ release history.
 
 Version `0.1.0` is the published stable release. Gate B and
 Gate C governance, architecture, the language-neutral five-command behavior
-contract, and all five production commands are complete. All 82 frozen cases
-execute the compiled binary without skips.
+contract, and all five production commands are complete. All 82 frozen A1
+cases and the 24 batch-collect cases execute the compiled binary without
+skips.
 
 Gate D is complete: Rust consumption, compatibility discovery,
 consumer-neutral conformance, packaged standalone adoption, and the canonical
@@ -34,16 +35,18 @@ tag, GitHub Pre-release, all three crates.io packages, and public binary, Rust,
 conformance, and Skill paths bind RC release commit `5c781964`. Stable
 `v0.1.0` shipped on 2026-11-27 from `f11c632` after approval and exact
 promotion, with all public paths verified. D020 batch collection (`collect/v2`, wire
-shape fixed in D021) is implemented and ships with the next minor release.
+shape fixed in D021) is implemented on `main`; `0.2.0-rc.1` is the next
+release checkpoint (`docs/planning/v0.2-execution.md`).
 Host-specific injection and enforcement stay downstream.
 
 Read first:
 
 - `docs/planning/status.md` for live state.
-- `docs/planning/v0.1-execution.md` for the active plan.
+- `docs/planning/v0.2-execution.md` for the active plan.
 - `docs/planning/gate-d-design.md` for the active integration-readiness design.
 - `docs/planning/gate-e-design.md` for the active distribution design.
 - `docs/planning/v0.1.0-stable-promotion.md` for the stable release record.
+- `docs/planning/v0.1-execution.md` for the shipped 0.1 record.
 - `docs/ARCHITECTURE.md` for code boundaries.
 - `docs/INSTALLATION.md` for binary, source, Skill, and upgrade procedures.
 - `docs/decisions.md` for immutable decisions.
@@ -82,7 +85,7 @@ self-check green together with `docs/SPEC.md` and the contract fixtures.
 | shipped changes | `CHANGELOG.md` |
 | in-flight state | `docs/planning/status.md` |
 | machine-readable rules | `schema/` |
-| behavior contract | `tests/contract/` |
+| behavior contract | `tests/contract/` (A1, frozen) and `tests/contract-collect-v2/` |
 | public Rust consumer API | `docs/RUST-API.md` |
 
 ## Work loop

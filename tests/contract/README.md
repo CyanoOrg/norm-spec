@@ -25,6 +25,15 @@ approved contract or canonical Schema change. Use
 repository-independent directory consumed by conformance; do not hand-edit an
 export or maintain a second Schema copy.
 
+This directory is frozen. Additive behavior ships as a second bundle with its own
+lock and digest: `tests/contract-collect-v2/` carries the 24 batch-collect cases
+under `norm-spec/collect-v2-cli/v1`. Both scripts take the bundle and suite as
+parameters (`update-contract-lock.sh <dir> <suite> <count>`,
+`export-contract-bundle.sh <destination> [dir]`), `norm-spec-conformance --suite`
+verifies a bundle only under its own suite, and `check-contract-bundle.sh` runs
+every bundle. Every bundle directory is pinned to `eol=lf` in `.gitattributes`
+because the lock hashes exact bytes.
+
 `requirements.tsv` is the obligation inventory. Every requirement ID must be
 named by at least one `manifest.tsv` case. The manifest has eleven columns:
 
@@ -62,9 +71,10 @@ an isolated `.norm`, so expected paths never expose the repository checkout.
 The Rust Gate B integrity test rejects missing or duplicate requirements/cases,
 unknown placeholders and match modes, invalid layout instructions, absent
 assets, protocol/command/exit inconsistencies, and incomplete success, error,
-or human-mode coverage. Gate C now executes all 82 cases against the compiled
-binary in isolated roots; an unavailable command, fixture, layout instruction,
-or platform path is a failure rather than a skip.
+or human-mode coverage, with completeness rules per bundle. Gate C executes
+every case of both bundles (82 here, 24 in `tests/contract-collect-v2/`)
+against the compiled binary in isolated roots; an unavailable command, fixture,
+layout instruction, or platform path is a failure rather than a skip.
 
 Intentionally malformed inputs use a suffix such as `.norm.invalid` so
 repository-wide dogfood validation does not mistake them for live conventions;
