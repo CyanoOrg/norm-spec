@@ -17,6 +17,10 @@ Versioning and keeps changes under `[Unreleased]` until release preparation.
   without truncation. A single `--target` without `--batch` remains
   `collect/v1` byte for byte. The Rust facade gains `CollectBatchRequest` and
   `collect_batch` under the unchanged `norm-spec/rust-api/v1`.
+- The canonical Skill documents batch collect for multi-directory work: one
+  repeat-`--target` example, request order, reference entries, and the 8-target
+  cap; the Skill contract test executes the example and asserts the
+  reference-entry shape.
 - The compatibility handshake lists `norm-spec/collect/v2` under
   `machineApis` and every suite under a new `conformanceSuites` array; the
   existing `conformance` object is unchanged.

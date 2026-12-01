@@ -45,6 +45,21 @@ how to resolve them, surface the conflict instead of inventing precedence.
 Re-collect when the work target changes to another directory scope or when a
 `.norm` file changes during the task.
 
+When the work spans several directories, collect them in one batch instead of
+one call per directory. Require `norm-spec/collect/v2` in the handshake's
+`machineApis` first, set `NORM_OTHER` to the second target, and run:
+
+```bash
+norm collect --root "$NORM_ROOT" --target "$NORM_TARGET" --target "$NORM_OTHER" --pretty
+```
+
+Add up to 8 `--target` values. Require exit `0`, empty stderr, and
+`norm-spec/collect/v2`. `scopes` arrive in request order and each keeps the
+most-specific-first order; an entry without `frontmatter` and `body` is a
+reference to a file an earlier scope already carried in full, so read it once.
+The whole request fails with one error when any target is missing or escapes
+the root: correct the target set, never drop a target silently.
+
 ## 3. Obey during the work
 
 Translate the collected declarations into an explicit working checklist:

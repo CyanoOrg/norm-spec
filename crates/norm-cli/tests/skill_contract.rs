@@ -275,6 +275,7 @@ fn every_documented_cli_example_executes_against_the_current_candidate() {
         [
             "norm compatibility --pretty",
             "norm collect --root \"$NORM_ROOT\" --target \"$NORM_TARGET\" --pretty",
+            "norm collect --root \"$NORM_ROOT\" --target \"$NORM_TARGET\" --target \"$NORM_OTHER\" --pretty",
             "norm validate --all --root \"$NORM_ROOT\" --strict --json --pretty",
             "norm init --profile convention --output \"$NORM_ROOT/docs/.norm\" --json --pretty",
             "norm parse \"$NORM_FILE\" --pretty",
@@ -290,65 +291,10 @@ fn every_documented_cli_example_executes_against_the_current_candidate() {
     let norm_file = project.join("docs/.norm");
     let project_arg = project.to_string_lossy().into_owned();
     let target_arg = project.join("docs").to_string_lossy().into_owned();
+    let other_arg = project.to_string_lossy().into_owned();
     let norm_file_arg = norm_file.to_string_lossy().into_owned();
 
-    let cases = [
-        (
-            vec!["compatibility", "--pretty"],
-            "norm-spec/compatibility/v1",
-        ),
-        (
-            vec![
-                "collect",
-                "--root",
-                project_arg.as_str(),
-                "--target",
-                target_arg.as_str(),
-                "--pretty",
-            ],
-            "norm-spec/collect/v1",
-        ),
-        (
-            vec![
-                "validate",
-                "--all",
-                "--root",
-                project_arg.as_str(),
-                "--strict",
-                "--json",
-                "--pretty",
-            ],
-            "norm-spec/validate/v1",
-        ),
-        (
-            vec![
-                "init",
-                "--profile",
-                "convention",
-                "--output",
-                norm_file_arg.as_str(),
-                "--json",
-                "--pretty",
-            ],
-            "norm-spec/init/v1",
-        ),
-        (
-            vec!["parse", norm_file_arg.as_str(), "--pretty"],
-            "norm-spec/parse/v1",
-        ),
-        (
-            vec![
-                "validate",
-                norm_file_arg.as_str(),
-                "--root",
-                project_arg.as_str(),
-                "--strict",
-                "--json",
-                "--pretty",
-            ],
-            "norm-spec/validate/v1",
-        ),
-    ];
+    let cases = documented_cases(&project_arg, &target_arg, &other_arg, &norm_file_arg);
 
     for (args, api_version) in cases {
         let output = Command::new(env!("CARGO_BIN_EXE_norm"))
@@ -366,5 +312,107 @@ fn every_documented_cli_example_executes_against_the_current_candidate() {
             response.get("apiVersion").and_then(Value::as_str),
             Some(api_version)
         );
+        if api_version == "norm-spec/collect/v2" {
+            assert_documented_batch_shape(&response);
+        }
     }
+}
+
+/// Every documented CLI example in Skill order with the protocol it must emit.
+fn documented_cases<'a>(
+    project_arg: &'a str,
+    target_arg: &'a str,
+    other_arg: &'a str,
+    norm_file_arg: &'a str,
+) -> Vec<(Vec<&'a str>, &'a str)> {
+    vec![
+        (
+            vec!["compatibility", "--pretty"],
+            "norm-spec/compatibility/v1",
+        ),
+        (
+            vec![
+                "collect",
+                "--root",
+                project_arg,
+                "--target",
+                target_arg,
+                "--pretty",
+            ],
+            "norm-spec/collect/v1",
+        ),
+        (
+            vec![
+                "collect",
+                "--root",
+                project_arg,
+                "--target",
+                target_arg,
+                "--target",
+                other_arg,
+                "--pretty",
+            ],
+            "norm-spec/collect/v2",
+        ),
+        (
+            vec![
+                "validate",
+                "--all",
+                "--root",
+                project_arg,
+                "--strict",
+                "--json",
+                "--pretty",
+            ],
+            "norm-spec/validate/v1",
+        ),
+        (
+            vec![
+                "init",
+                "--profile",
+                "convention",
+                "--output",
+                norm_file_arg,
+                "--json",
+                "--pretty",
+            ],
+            "norm-spec/init/v1",
+        ),
+        (
+            vec!["parse", norm_file_arg, "--pretty"],
+            "norm-spec/parse/v1",
+        ),
+        (
+            vec![
+                "validate",
+                norm_file_arg,
+                "--root",
+                project_arg,
+                "--strict",
+                "--json",
+                "--pretty",
+            ],
+            "norm-spec/validate/v1",
+        ),
+    ]
+}
+
+/// The Skill documents request-ordered scopes and reference entries; the
+/// fixture's root convention is shared by both documented targets.
+fn assert_documented_batch_shape(response: &Value) {
+    let scopes = response
+        .get("scopes")
+        .and_then(Value::as_array)
+        .unwrap_or_else(|| panic!("batch collect response should contain scopes"));
+    assert_eq!(scopes.len(), 2);
+    assert_eq!(scopes[0]["target"], "docs");
+    assert_eq!(scopes[1]["target"], ".");
+    let full = &scopes[0]["norms"][0];
+    assert_eq!(full["path"], ".norm");
+    assert!(full.get("frontmatter").is_some());
+    let reference = &scopes[1]["norms"][0];
+    assert_eq!(reference["path"], ".norm");
+    assert!(reference.get("frontmatter").is_none());
+    assert!(reference.get("body").is_none());
+    assert_eq!(reference["digest"], full["digest"]);
 }
