@@ -88,8 +88,12 @@ scripts/check-release-archive.sh \
 ```
 
 This gate checks the checksum, safe paths, exact inventory, release manifest,
-source revision, compatibility identity, all 82 conformance cases, and a
-source-free standalone adoption.
+source revision, compatibility identity, all 82 A1 conformance cases, and a
+source-free standalone adoption. The archive carries only the frozen A1 bundle
+(D016 inventory); the batch-collect suite `norm-spec/collect-v2-cli/v1` lives in
+the repository as `tests/contract-collect-v2/` and is verified from a checkout
+with `norm-spec-conformance --suite norm-spec/collect-v2-cli/v1` against an export
+of that directory.
 
 ## Inspect and run the extracted candidate
 

@@ -33,6 +33,14 @@
   bumps.
   [Batch collection plan](batch-collect-proposal.md) ·
   [Contract case matrix](collect-v2-contract-cases.md)
+- Documentation follow-ups landed (2026-12-02): ARCHITECTURE describes
+  `collect_batch`, the core batch planner, `content_digest`, the suite
+  registry, `sha2`, the two bundles, and the multi-suite runner; the contract
+  README explains the frozen bundle, the second bundle, the parameterized
+  scripts, and `eol=lf`; INSTALLATION states what the archive carries; ROADMAP
+  gained the 0.2 section; `docs/planning/v0.2-execution.md` is the active plan
+  (Skill guidance → `release/v0.2.0-rc.1` → publication → public validation →
+  SDK-first downstream unlock).
 - The maintainer confirmed standalone-first product positioning, one canonical
   framework-neutral Skill in this repository, explicit failure without engine
   fallback, downstream host adapters, and standalone adoption as Gate D scope.

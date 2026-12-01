@@ -36,6 +36,31 @@ portable CLI with explicit format and machine contracts.
   window after the second ships; promotion then rests with the
   maintainer.
 
+## 0.2 — Batch collect
+
+Goal: ship the post-stable additive backlog without touching the frozen A1
+contract.
+
+### Alpha
+
+- D020 semantics with the D021 wire shape (done 2026-11-30 on `main`).
+- A second locked bundle, `norm-spec/collect-v2-cli/v1` with 24 cases; the A1
+  bundle and digest are byte-identical.
+- `collect_batch` in the facade, repeatable `--target` and `--batch` on the
+  CLI, `conformanceSuites` discovery, and `--suite` in the runner.
+
+### Release candidate
+
+- `0.2.0-rc.1` from one exact release-preparation commit. The archive keeps the
+  D016 inventory (A1 bundle only) and the canonical Skill.
+- Downstream rehearsal: the family SDK parses the new handshake
+  (`conformanceSuites`) and the adapters pin the candidate deliberately.
+
+### Stable
+
+- `v0.2.0` after the RC rechecks, published core → facade → CLI.
+  [Execution plan](docs/planning/v0.2-execution.md)
+
 ## Later
 
 The A1 contract remains evolvable until multiple real consumers demonstrate
