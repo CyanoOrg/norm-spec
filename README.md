@@ -46,11 +46,13 @@ validated at authoring, scoped at collection, observed at delivery.
 
 ## Rust API
 
-Use an exact dependency pin once the stable version is available on crates.io.
+Use an exact dependency pin. `0.1.0` is the current stable release; `0.2.0-rc.1`
+is the release candidate that adds batch collect (`collect/v2`) for rehearsal
+and early adoption.
 
 ```toml
 [dependencies]
-norm-spec = "=0.1.0"
+norm-spec = "=0.2.0-rc.1"
 ```
 
 ```rust
@@ -72,11 +74,11 @@ boundaries.
 
 ## Install a release
 
-The stable package installs both CLI executables once it is available on
-crates.io.
+The release candidate installs both CLI executables once it is on crates.io;
+`0.1.0` remains the current stable version.
 
 ```bash
-cargo install norm-spec-cli --version '=0.1.0' --locked
+cargo install norm-spec-cli --version '=0.2.0-rc.1' --locked
 norm --version
 norm compatibility --pretty
 ```

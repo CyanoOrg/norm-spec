@@ -35,11 +35,12 @@ norm-spec 从一个不同的命题出发：
 
 ## Rust API
 
-稳定版在 crates.io 可用后，可锁定以下精确版本。
+请锁定精确版本。`0.1.0` 是当前的稳定版；`0.2.0-rc.1` 是新增批次 collect
+（`collect/v2`）的发布候选，供演练与早期采用。
 
 ```toml
 [dependencies]
-norm-spec = "=0.1.0"
+norm-spec = "=0.2.0-rc.1"
 ```
 
 ```rust
@@ -60,10 +61,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## 安装发布版
 
-稳定版在 crates.io 可用后，以下命令会安装两个 CLI 可执行文件。
+发布候选在 crates.io 可用后，以下命令会安装两个 CLI 可执行文件；`0.1.0` 仍是
+当前的稳定版。
 
 ```bash
-cargo install norm-spec-cli --version '=0.1.0' --locked
+cargo install norm-spec-cli --version '=0.2.0-rc.1' --locked
 norm --version
 norm compatibility --pretty
 ```

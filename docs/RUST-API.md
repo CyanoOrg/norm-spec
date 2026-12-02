@@ -29,11 +29,12 @@ Do not use a sibling `path = "../norm-spec"` dependency as integration
 evidence. crates.io publication and its core → facade → CLI order are Gate E
 checkpoints; the current package names are not a publication claim.
 
-Pin the facade to the exact stable version once it resolves from crates.io.
+Pin the facade to an exact version once it resolves from crates.io. `0.2.0-rc.1`
+is the release candidate (batch collect via `collect_batch`); `0.1.0` is stable.
 
 ```toml
 [dependencies]
-norm-spec = "=0.1.0"
+norm-spec = "=0.2.0-rc.1"
 ```
 
 Do not switch from the Git revision merely because a package name or one

@@ -2,6 +2,16 @@
 
 ## Resume here
 
+- `0.2.0-rc.1` is prepared on `release/v0.2.0-rc.1` (2026-12-02) from the
+  post-`main` `bd45cb3`: workspace and path-dependency versions
+  `0.2.0-rc.1`, `Cargo.lock` regenerated, `[Unreleased]` promoted to
+  `[0.2.0-rc.1] - 2026-12-02`, README (both languages), INSTALLATION,
+  RUST-API, the CLI README, and AGENTS moved to the candidate, and
+  `docs/releases/v0.2.0-rc.1.md` records scope, identities, archives, and
+  boundaries. Format, Rust API, machine APIs, both suites, case counts, and
+  both digests are unchanged. Next: the Phase 3 local verification on the
+  exact commit, then the PR, hosted handoff, and the maintainer publication
+  checkpoints (tag, Pre-release, serial crates.io).
 - Stable `v0.1.0` is published and verified as of 2026-11-27. The signed
   tag, four GitHub Release archives, and three crates.io packages bind
   the exact reviewed commit `f11c6324b2e3935b1fc61162056ce09362a1746b`

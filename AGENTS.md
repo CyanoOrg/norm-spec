@@ -16,7 +16,9 @@ release history.
 
 ## Current state
 
-Version `0.1.0` is the published stable release. Gate B and
+Version `0.1.0` is the published stable release; `0.2.0-rc.1` is the prepared
+release candidate (`docs/releases/v0.2.0-rc.1.md`), with tag, Pre-release, and
+crates.io publication as maintainer checkpoints. Gate B and
 Gate C governance, architecture, the language-neutral five-command behavior
 contract, and all five production commands are complete. All 82 frozen A1
 cases and the 24 batch-collect cases execute the compiled binary without
@@ -35,8 +37,8 @@ tag, GitHub Pre-release, all three crates.io packages, and public binary, Rust,
 conformance, and Skill paths bind RC release commit `5c781964`. Stable
 `v0.1.0` shipped on 2026-11-27 from `f11c632` after approval and exact
 promotion, with all public paths verified. D020 batch collection (`collect/v2`, wire
-shape fixed in D021) is implemented on `main`; `0.2.0-rc.1` is the next
-release checkpoint (`docs/planning/v0.2-execution.md`).
+shape fixed in D021) is implemented on `main` and prepared as `0.2.0-rc.1`
+on `release/v0.2.0-rc.1` (`docs/planning/v0.2-execution.md`).
 Host-specific injection and enforcement stay downstream.
 
 Read first:

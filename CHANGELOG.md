@@ -5,6 +5,8 @@ Versioning and keeps changes under `[Unreleased]` until release preparation.
 
 ## [Unreleased]
 
+## [0.2.0-rc.1] - 2026-12-02
+
 ### Added
 
 - Batch (multi-target) collect as `norm-spec/collect/v2` (D020; wire shape

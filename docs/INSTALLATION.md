@@ -4,20 +4,22 @@ norm-spec supports standalone binaries, source/Git development installs, a
 Rust facade, and the canonical framework-neutral Skill. All lanes use the same
 Rust semantic engine. An agent plugin is not required.
 
-Release candidate `0.1.0-rc.1` is public and validated from exact commit
-`5c781964`. Its three Rust packages are on crates.io, and four native archives
-with sibling checksums are attached to the GitHub Pre-release. CI candidate
-artifacts remain temporary review evidence and must not be confused with those
-release assets. The reviewed RC scope and compatibility identities are recorded
-in `docs/releases/v0.1.0-rc.1.md`.
+Stable `0.1.0` is public and validated from exact commit `f11c632`: its three
+Rust packages are on crates.io and four native archives with sibling checksums
+are attached to the GitHub Release. Release candidate `0.2.0-rc.1` adds batch
+collect (`collect/v2`); its reviewed scope and compatibility identities are
+recorded in `docs/releases/v0.2.0-rc.1.md`, and its tag, Pre-release, and crates.io
+publication are maintainer checkpoints — until they happen, install the stable
+version. CI candidate artifacts remain temporary review evidence and must not
+be confused with release assets.
 
 ## Install from crates.io
 
-The exact stable version installs both CLI executables once it is available
-on crates.io.
+The exact release candidate installs both CLI executables once it is on
+crates.io; `0.1.0` remains the current stable version.
 
 ```bash
-cargo install norm-spec-cli --version '=0.1.0' --locked
+cargo install norm-spec-cli --version '=0.2.0-rc.1' --locked
 norm --version
 norm compatibility --pretty
 ```
@@ -171,11 +173,12 @@ toolchain. Do not install a moving branch for production use.
 
 ## Use the Rust facade
 
-Pin the facade to the exact stable release once it resolves from crates.io.
+Pin the facade to an exact release once it resolves from crates.io. `0.2.0-rc.1`
+is the release candidate (batch collect); `0.1.0` is stable.
 
 ```toml
 [dependencies]
-norm-spec = "=0.1.0"
+norm-spec = "=0.2.0-rc.1"
 ```
 
 For source-development work, an exact Git revision remains available as an
