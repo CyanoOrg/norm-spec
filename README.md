@@ -74,8 +74,8 @@ boundaries.
 
 ## Install a release
 
-The release candidate installs both CLI executables once it is on crates.io;
-`0.1.0` remains the current stable version.
+The release candidate installs both CLI executables from crates.io; `0.1.0`
+remains the current stable version.
 
 ```bash
 cargo install norm-spec-cli --version '=0.2.0-rc.1' --locked

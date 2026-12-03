@@ -61,8 +61,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## 安装发布版
 
-发布候选在 crates.io 可用后，以下命令会安装两个 CLI 可执行文件；`0.1.0` 仍是
-当前的稳定版。
+以下命令从 crates.io 安装发布候选的两个 CLI 可执行文件；`0.1.0` 仍是当前的
+稳定版。
 
 ```bash
 cargo install norm-spec-cli --version '=0.2.0-rc.1' --locked

@@ -7,16 +7,16 @@ Rust semantic engine. An agent plugin is not required.
 Stable `0.1.0` is public and validated from exact commit `f11c632`: its three
 Rust packages are on crates.io and four native archives with sibling checksums
 are attached to the GitHub Release. Release candidate `0.2.0-rc.1` adds batch
-collect (`collect/v2`); its reviewed scope and compatibility identities are
-recorded in `docs/releases/v0.2.0-rc.1.md`, and its tag, Pre-release, and crates.io
-publication are maintainer checkpoints — until they happen, install the stable
-version. CI candidate artifacts remain temporary review evidence and must not
-be confused with release assets.
+collect (`collect/v2`); it is published from exact commit `173bc75` (signed tag,
+GitHub Pre-release with four native archives, three crates on crates.io) and
+publicly validated. Its scope and identities are recorded in
+`docs/releases/v0.2.0-rc.1.md`. CI candidate artifacts remain temporary review
+evidence and must not be confused with release assets.
 
 ## Install from crates.io
 
-The exact release candidate installs both CLI executables once it is on
-crates.io; `0.1.0` remains the current stable version.
+The exact release candidate installs both CLI executables from crates.io;
+`0.1.0` remains the current stable version.
 
 ```bash
 cargo install norm-spec-cli --version '=0.2.0-rc.1' --locked

@@ -2,6 +2,17 @@
 
 ## Resume here
 
+- `0.2.0-rc.1` is published and publicly validated (2026-12-03): signed tag
+  `v0.2.0-rc.1` at `173bc75` (GitHub-verified), GitHub Pre-release with the
+  eight tag-run archive and checksum files, and `norm-spec-core` → `norm-spec`
+  → `norm-spec-cli` `0.2.0-rc.1` on crates.io. Phase 6 verified the clean
+  install, the handshake (`collect/v2`, both suites), the public archive, the
+  v2 bundle 24/24 from a fresh clone, a registry-only `collect_batch` consumer,
+  and the Skill's two collect forms; evidence in
+  [the execution plan](v0.2-execution.md) and
+  [the release record](../releases/v0.2.0-rc.1.md). Next: publish
+  `norm-adapter-engine` `0.2.0` (SDK #6), then dsh WS3 and pi WS-E pin the RC;
+  stable `v0.2.0` follows the plan's promotion criteria.
 - `0.2.0-rc.1` is prepared on `release/v0.2.0-rc.1` (2026-12-02) from the
   post-`main` `bd45cb3`: workspace and path-dependency versions
   `0.2.0-rc.1`, `Cargo.lock` regenerated, `[Unreleased]` promoted to
