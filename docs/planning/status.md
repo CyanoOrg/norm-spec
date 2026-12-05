@@ -2,6 +2,12 @@
 
 ## Resume here
 
+- The RC soak criterion is met (2026-12-05): dsh-norm-spec published
+  `0.3.0-rc.1` under the `beta` dist-tag with the sealed `0.2.0-rc.1` payload
+  (SDK `norm-adapter-engine 0.2.0`, one `collect/v2` call per step, P4
+  registry PASS), and `norm-adapter-engine 0.2.0` is on crates.io. Stable
+  `v0.2.0` promotion — version-only preparation from the RC baseline — is
+  now a maintainer checkpoint; pi-norm-spec WS-E follows on the `beta` line.
 - `0.2.0-rc.1` is published and publicly validated (2026-12-03): signed tag
   `v0.2.0-rc.1` at `173bc75` (GitHub-verified), GitHub Pre-release with the
   eight tag-run archive and checksum files, and `norm-spec-core` → `norm-spec`
