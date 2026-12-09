@@ -8,6 +8,16 @@
   registry PASS), and `norm-adapter-engine 0.2.0` is on crates.io. Stable
   `v0.2.0` promotion — version-only preparation from the RC baseline — is
   now a maintainer checkpoint; pi-norm-spec WS-E follows on the `beta` line.
+- The 2026-12-09 DSH and Pi scope handoff probes confirm the value of
+  explicit collection before the first write. They also expose
+  independent lifecycle limits in target eviction, ordinary tool
+  history, and layout freshness. The framework-neutral integration
+  guidance now describes the host capabilities and request evidence
+  for a complete handoff. A separate controlled-write probe confirmed
+  that same-batch attempts, stale rule identities, changed input, and
+  receipt replay can be rejected before the covered mutation.
+  [Host lifecycle guidance](../INTEGRATION.md#host-lifecycle-and-request-verification)
+
 - `0.2.0-rc.1` is published and publicly validated (2026-12-03): signed tag
   `v0.2.0-rc.1` at `173bc75` (GitHub-verified), GitHub Pre-release with the
   eight tag-run archive and checksum files, and `norm-spec-core` → `norm-spec`

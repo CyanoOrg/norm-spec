@@ -179,6 +179,69 @@ compatibility; preserve fail-closed behavior; and test its own event lifecycle,
 path resolution, permissions, tool coverage, and presentation. It must not copy
 the parser, schemas, validator, or contract fixtures into a new authority.
 
+### Host lifecycle and request verification
+
+A host can offer explicit target collection, automatic request-scoped
+delivery, or preparation before a mutation. Describe the behaviors
+supported by the host and the requests that establish them. The
+standalone CLI and canonical Skill offer the explicit workflow.
+
+For automatic request-scoped delivery, track the workspace root and
+the current operation's targets. Recently observed paths can help
+discover targets. Recompute the requested scopes when work completes,
+a target moves, or workspace observations become stale. An empty
+inheritance chain, a failed collection, and a limit error each call
+for a distinct result. Preserve the engine's whole-request failure.
+Reconsider a confirmed stale discovery hint before issuing a fresh
+request. When a required target fails, surface the cause with the
+applicable scope.
+
+Before a mutation, resolve the planned target or the existing parent
+of a new file. Deliver its rules and the relevant references before
+the model makes the final write decision. A host that first learns the
+destination from a pending write can defer execution, refresh the
+applicable rules, and let the model reconsider. If the host offers
+guarded writes, bind approval or preparation to the actual effects and
+rule identity at the execution boundary. Only typed, independently
+checkable rules can support claims about mechanical enforcement.
+
+A controlled write tool can issue a single-use receipt together with the
+rule projection. On commit, compare the workspace, exact proposed change,
+and freshly collected rule identities. Exercise preparation and writing
+in the same model reply, a changed declaration or proposed change,
+re-preparation, and replay. This receipt applies to mutations routed
+through that tool.
+
+Keep the current rules in a replaceable request projection identified
+by source, workspace, and scope. Rebuild that projection from current
+declarations after compaction or resume. Audit records can retain the
+rule paths, digests, and diagnostics. An ordinary history item
+containing the result of an explicit collect can carry old text
+forward. A host claiming full retirement should account for those
+results and for summaries as well as its automatic reminder.
+Invalidate the affected projection and navigation data from actual
+changes, including changes made outside the agent. Use the path or
+confirmed effects for each tool call when several mutations finish in
+parallel.
+
+#### Verify a scope handoff
+
+Complete an edit in A and begin an edit in B in the same turn. Use
+distinct rule markers for A and B and one marker for their shared
+ancestor. Capture the actual provider request that issues the first
+B edit and check the file state before the tool runs. A host claiming
+both preparation before the write and scope retirement should show B's
+rules before the edit, one copy of the ancestor, and no active A-only
+text once A is complete.
+
+Repeat with a failed exploratory read, a vanished old target, an empty
+or invalid declaration, and a parallel edit that changes both a
+`.norm` and a regular file. Check empty results, reported errors, recovery,
+compaction, and resume independently. Record how the user or
+model sees an unavailable result and which sources remain in the
+actual request. When a host cannot provide a complete scope
+lifecycle, describe its measured delivery boundary.
+
 ### Batch collect discovery and adoption
 
 `collect/v1` accepts exactly one target and stays frozen. Batch collection is
